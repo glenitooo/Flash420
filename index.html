@@ -5586,11 +5586,11 @@ recoverFromMirrorIfFresh(wasFreshInstall);
 /* ====== v8 : introduction (affichée une seule fois) ====== */
 const INTRO_KEY = "flash420_intro_done_v1";
 const INTRO_CARDS = [
-  { q: "Que vaut $\\cos^2 x + \\sin^2 x$ ?", a: "$1$ pour tout réel $x$." },
-  { q: "Dérivée de $x \\mapsto \\ln x$ sur $\\mathbb{R}_+^*$ ?", a: "$\\dfrac{1}{x}$" },
-  { q: "Deuxième loi de Newton (référentiel galiléen) ?", a: "$\\sum \\vec F = m\\,\\vec a$" },
-  { q: "Formule d'Euler : $e^{i\\theta} = \;?$", a: "$\\cos\\theta + i\\sin\\theta$" },
-  { q: "Unité SI de la force, en unités de base ?", a: "Le newton : $1\\,\\mathrm{N} = 1\\,\\mathrm{kg\\cdot m\\cdot s^{-2}}$" }
+  { q: "Combien vaut $2 + 3 \\times 4$ ?", a: "$14$ (la multiplication est prioritaire)." },
+  { q: "Dérivée de $x \\mapsto x^2$ ?", a: "$2x$" },
+  { q: "Vitesse moyenne en fonction de la distance $d$ et de la durée $t$ ?", a: "$v = \\dfrac{d}{t}$" },
+  { q: "Aire d'un disque de rayon $r$ ?", a: "$\\pi r^2$" },
+  { q: "Unité SI de la masse ?", a: "Le kilogramme ($\\mathrm{kg}$)." }
 ];
 let introEl = null, introStep = 0, introScore = 0, introCard = 0, introRevealed = false;
 function introSeen() { return !!safeGetItem(INTRO_KEY); }
