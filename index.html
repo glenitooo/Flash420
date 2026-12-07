@@ -881,7 +881,7 @@
     background: var(--surface);
     border-top: 1px solid var(--border);
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, 1fr);
     padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
     z-index: 45;
     box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.16);
@@ -972,6 +972,25 @@
   html[data-nav="fwd"]::view-transition-group(app-gnav), html[data-nav="back"]::view-transition-group(app-gnav),
   html[data-nav="fwd"]::view-transition-group(app-srsnav), html[data-nav="back"]::view-transition-group(app-srsnav) { animation: none; }
   html[data-nav="theme"]::view-transition-old(*), html[data-nav="theme"]::view-transition-new(*) { animation-duration: .45s; }
+
+  /* ===== Comptes & classement (v7) ===== */
+  .lb-tabs { display: flex; gap: 6px; margin-bottom: 12px; }
+  .lb-tabs button { flex: 1; min-height: 40px; }
+  .lb-row { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); margin-bottom: 8px; }
+  .lb-row.me { border-color: var(--accent); background: var(--accent-soft); }
+  .lb-rank { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 13px; background: var(--surface-2); color: var(--text-muted); flex-shrink: 0; }
+  .lb-row:nth-child(1) .lb-rank { background: #f5c542; color: #3b2a00; }
+  .lb-row:nth-child(2) .lb-rank { background: #cfd6df; color: #1f2937; }
+  .lb-row:nth-child(3) .lb-rank { background: #d99a5b; color: #2f1a05; }
+  .lb-name { flex: 1; min-width: 0; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .lb-name small { display: block; font-weight: 500; font-size: 12px; color: var(--text-muted); }
+  .lb-score { font-weight: 800; color: var(--accent); font-size: 18px; text-align: right; }
+  .lb-score small { display: block; font-size: 11px; font-weight: 600; color: var(--text-muted); }
+  .acct-error { color: #ef4444; font-size: 13px; font-weight: 700; margin: 0 0 10px; display: none; }
+  .modal-back { position: fixed; inset: 0; background: rgba(0,0,0,.6); z-index: 100; display: grid; place-items: center; padding: 20px; }
+  .modal-card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 20px; max-width: 420px; width: 100%; box-shadow: var(--shadow); }
+  .modal-card .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+  .modal-card .row .btn { flex: 1; }
   .backup-reminder { display: none; margin-bottom: 12px; }
   .backup-reminder.show { display: block; }
   .backup-reminder .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
@@ -1748,6 +1767,7 @@
       <div class="status-line"><span>Dernière sauvegarde</span><b id="status-last-backup">—</b></div>
       <div class="status-line"><span>Stockage protégé par le navigateur</span><b id="status-persist">—</b></div>
       <div class="status-line"><span>Copie de secours interne</span><b id="status-mirror">—</b></div>
+      <div class="status-line"><span>Compte (synchronisation)</span><b id="status-account">—</b></div>
       <div class="status-line"><span>Installé sur l'écran d'accueil</span><b id="status-installed">—</b></div>
       <div style="display:flex; gap:10px; flex-wrap:wrap; margin:14px 0 6px;">
         <button class="btn btn-primary" id="btn-backup-share" type="button" style="flex:1;">Sauvegarder / Envoyer</button>
@@ -1808,6 +1828,63 @@
     </div>
   </section>
 
+  <!-- ========================================================= -->
+  <!-- 12. COMPTE & CLASSEMENT                                    -->
+  <!-- ========================================================= -->
+  <section id="view-leaderboard" class="view-section">
+    <div class="box-card" id="acct-auth-card">
+      <span class="hero-kicker">Compte &amp; classement</span>
+      <h2 class="hero-title" style="font-size:20px; margin-bottom:6px;">Rejoins le classement</h2>
+      <p style="font-size:13.5px; color:var(--text-muted); margin-top:0; line-height:1.5;">
+        Un pseudo et un mot de passe suffisent. Ta progression est synchronisée entre tous tes appareils.
+        Les autres ne voient que ton pseudo et tes statistiques (séries, révisions, cartes acquises), jamais tes cartes.
+      </p>
+      <div class="lb-tabs">
+        <button class="btn btn-secondary deck-subtab active" id="acct-tab-login" type="button">Connexion</button>
+        <button class="btn btn-secondary deck-subtab" id="acct-tab-signup" type="button">Créer un compte</button>
+      </div>
+      <form id="acct-form" autocomplete="on">
+        <div class="form-group">
+          <input type="text" id="acct-pseudo" name="username" placeholder="Pseudo (3 à 16 lettres, chiffres, - ou _)" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="16" />
+        </div>
+        <div class="form-group">
+          <input type="password" id="acct-password" name="password" placeholder="Mot de passe (6 caractères minimum)" autocomplete="current-password" />
+        </div>
+        <div class="acct-error" id="acct-error" role="alert"></div>
+        <button class="btn btn-primary" id="acct-submit" type="submit">Se connecter</button>
+      </form>
+      <p style="font-size:12.5px; color:var(--text-muted); margin:12px 0 0; line-height:1.5;">
+        Pas d'adresse mail : si tu oublies ton mot de passe, le compte est perdu. Fais aussi une sauvegarde de temps en temps (onglet Import/Export).
+      </p>
+    </div>
+
+    <div id="acct-main" style="display:none;">
+      <div class="box-card">
+        <span class="hero-kicker">Connecté</span>
+        <h2 class="hero-title" style="font-size:20px; margin-bottom:4px;" id="acct-hello">Salut</h2>
+        <div class="status-line"><span>Synchronisation</span><b id="acct-sync-status">—</b></div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:12px;">
+          <button class="btn btn-secondary" id="acct-sync-now" type="button" style="flex:1;">Synchroniser</button>
+          <button class="btn btn-secondary" id="acct-logout" type="button" style="flex:1;">Se déconnecter</button>
+        </div>
+        <button class="icon-del" id="acct-delete" type="button" style="margin-top:12px;">Supprimer mon compte et mes données</button>
+      </div>
+      <div class="box-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+          <h3 style="margin:0;">Classement</h3>
+          <button class="btn btn-secondary" id="lb-refresh" type="button" style="padding:7px 12px; font-size:12px;">Actualiser</button>
+        </div>
+        <div class="lb-tabs">
+          <button class="btn btn-secondary deck-subtab active" data-lb="week" type="button">Cette semaine</button>
+          <button class="btn btn-secondary deck-subtab" data-lb="streak" type="button">Série</button>
+          <button class="btn btn-secondary deck-subtab" data-lb="acquired" type="button">Acquises</button>
+        </div>
+        <div id="lb-list"></div>
+        <p class="card-hint" id="lb-note" style="margin:8px 0 0;"></p>
+      </div>
+    </div>
+  </section>
+
 </main>
 
 <footer class="credits">
@@ -1834,6 +1911,16 @@
       </svg>
     </span>
     <span>Flashcards</span>
+  </button>
+  <button class="nav-item" id="gnav-classement" data-gnav="classement" type="button">
+    <span class="nav-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M8 4h8v5a4 4 0 0 1-8 0V4z" fill="currentColor" fill-opacity="0.13"/>
+        <path d="M8 6H5v1.5A3 3 0 0 0 8 10.5M16 6h3v1.5a3 3 0 0 1-3 3"/>
+        <path d="M12 13v4M9 20h6M10 17h4"/>
+      </svg>
+    </span>
+    <span>Classement</span>
   </button>
   <button class="nav-item" id="gnav-export" data-gnav="export" type="button">
     <span class="nav-icon" aria-hidden="true">
@@ -1894,13 +1981,27 @@
 /* ===== Stockage sûr + miroir IndexedDB (v4) ===== */
 const BACKUP_PREFIXES = ["flash420_", "flashlab_mpsi_"];
 function isAppKey(k) { return typeof k === "string" && BACKUP_PREFIXES.some(p => k.startsWith(p)); }
+const SESSION_KEY = "flash420_session_v1";
+const SYNC_META_KEY = "flash420_sync_meta_v1";
+const NO_SYNC_KEYS = new Set(["flash420_last_backup_at", "flash420_backup_snooze_until", SESSION_KEY, SYNC_META_KEY]);
+function readSyncMeta() { try { return JSON.parse(window.localStorage.getItem(SYNC_META_KEY) || "{}") || {}; } catch (e) { return {}; } }
+function writeSyncMeta(m) { try { window.localStorage.setItem(SYNC_META_KEY, JSON.stringify(m)); } catch (e) {} }
+function markSyncDirty() {
+  const m = readSyncMeta();
+  if (!m.uid) return; // pas connecté : rien à synchroniser
+  m.dirty = true; m.dirtyAt = Date.now();
+  writeSyncMeta(m);
+  if (typeof scheduleSync === "function") scheduleSync();
+}
 let storageErrorShown = false;
 var mirrorEnabled = false, mirrorTimer = null, lastMirrorAt = null;
 function safeGetItem(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } }
 function safeSetItem(k, v) {
   try {
+    const prev = window.localStorage.getItem(k);
     window.localStorage.setItem(k, v);
     if (typeof scheduleMirror === "function" && isAppKey(k)) scheduleMirror();
+    if (prev !== v && isAppKey(k) && !NO_SYNC_KEYS.has(k)) { try { markSyncDirty(); } catch (_) {} }
     return true;
   } catch (e) {
     if (!storageErrorShown) {
@@ -2505,6 +2606,8 @@ function updateBreadcrumb(viewId) {
     parts.push("Flashcards");
   } else if (viewId === "export") {
     parts.push("Import/Export");
+  } else if (viewId === "leaderboard") {
+    parts.push("Classement");
   }
 
   trailEl.innerHTML = parts
@@ -3093,6 +3196,7 @@ function rateCurrentCard(mode) {
   sessionSeenIds.add(card.id);
   packCount += 1;
   sessionCount += 1;
+  logActivity();
   saveCards();
   renderStudy();
 }
@@ -3413,6 +3517,7 @@ function rateAnglaisCard(isSuccess) {
   }
 
   saveAnglaisState();
+  logActivity();
   angIdx += 1;
   angRevealed = false;
   renderAnglaisCard();
@@ -3653,6 +3758,7 @@ function advanceMixCard(wasOk) {
   const cur = mixQueue[mixIdx];
   if (cur && cur.uid) addToCycleSeen(activeMixPoolKey, cur.uid);
   if (wasOk) mixOk += 1;
+  logActivity();
   mixIdx += 1;
   mixFlipped = false;
   renderMixCard();
@@ -4427,6 +4533,7 @@ function updateGlobalBottomNavActive(viewId) {
     if (key === "accueil" && viewId === "home") active = true;
     if (key === "carte" && viewId === "carte") active = true;
     if (key === "export" && viewId === "export") active = true;
+    if (key === "classement" && viewId === "leaderboard") active = true;
     btn.classList.toggle("active", active);
   });
 }
@@ -4803,7 +4910,7 @@ function collectAppData() {
   try {
     for (let i = 0; i < localStorage.length; i++) {
       const k = localStorage.key(i);
-      if (isAppKey(k) && k !== LAST_BACKUP_KEY && k !== REMINDER_SNOOZE_KEY) d[k] = localStorage.getItem(k);
+      if (isAppKey(k) && !NO_SYNC_KEYS.has(k)) d[k] = localStorage.getItem(k);
     }
   } catch (e) {}
   return d;
@@ -4822,7 +4929,7 @@ function applyBackupPayload(data) {
     }
     let n = 0;
     for (const [k, v] of Object.entries(data.data)) {
-      if (isAppKey(k) && typeof v === "string") { safeSetItem(k, v); n++; }
+      if (isAppKey(k) && !NO_SYNC_KEYS.has(k) && typeof v === "string") { safeSetItem(k, v); n++; }
     }
     return { mode: "v2", n };
   }
@@ -4913,7 +5020,7 @@ function hasProgress() {
 function refreshBackupReminder() {
   const el = $("backup-reminder");
   if (!el) return;
-  const last = Number(safeGetItem(LAST_BACKUP_KEY) || 0);
+  const last = Math.max(Number(safeGetItem(LAST_BACKUP_KEY) || 0), (loadSession() ? (readSyncMeta().lastSyncAt || 0) : 0));
   const snooze = Number(safeGetItem(REMINDER_SNOOZE_KEY) || 0);
   const now = Date.now();
   const due = hasProgress() && (now - last > 7 * DAY_MS) && now > snooze;
@@ -4930,7 +5037,7 @@ function isStandalone() {
 }
 
 function refreshBackupStatus() {
-  const last = Number(safeGetItem(LAST_BACKUP_KEY) || 0);
+  const last = Math.max(Number(safeGetItem(LAST_BACKUP_KEY) || 0), (loadSession() ? (readSyncMeta().lastSyncAt || 0) : 0));
   const lastEl = $("status-last-backup");
   if (!lastEl) return;
   const now = Date.now();
@@ -4947,6 +5054,12 @@ function refreshBackupStatus() {
   if (!window.indexedDB) { me.textContent = "Indisponible"; me.className = "status-warn"; }
   else if (lastMirrorAt) { me.textContent = "Active (" + new Date(lastMirrorAt).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) + ")"; me.className = "status-ok"; }
   else { me.textContent = "En attente"; me.className = "status-warn"; }
+  const ae = $("status-account");
+  if (ae) {
+    const sess = loadSession();
+    ae.textContent = sess ? `${sess.pseudo || "connecté"} • ${syncStatusText()}` : "Non connecté";
+    ae.className = sess ? "status-ok" : "status-warn";
+  }
   const ie = $("status-installed");
   ie.textContent = isStandalone() ? "Oui" : "Non (recommandé)";
   ie.className = isStandalone() ? "status-ok" : "status-warn";
@@ -5001,7 +5114,7 @@ async function recoverFromMirrorIfFresh(wasFresh) {
       if (snap && snap.data && snap.data[STORAGE_KEY]) {
         const arr = JSON.parse(snap.data[STORAGE_KEY]);
         if (Array.isArray(arr) && arr.length > 0) {
-          for (const [k, v] of Object.entries(snap.data)) { if (isAppKey(k) && typeof v === "string") safeSetItem(k, v); }
+          for (const [k, v] of Object.entries(snap.data)) { if (isAppKey(k) && !NO_SYNC_KEYS.has(k) && typeof v === "string") safeSetItem(k, v); }
           try { sessionStorage.setItem("flash420_recovered", "1"); } catch (e) {}
           location.reload();
           return;
@@ -5053,6 +5166,383 @@ document.addEventListener("keydown", (e) => {
   }
 });
 
+/* =========================================================
+   v7 : COMPTES (pseudo + mot de passe), SYNCHRONISATION, CLASSEMENT
+   ========================================================= */
+const SUPABASE_URL = "https://xjuekobnsnlwjyeyhikm.supabase.co";
+const SUPABASE_KEY = "sb_publishable_wpUQqUB55wxXoZepr8MYrw_WpdhHdTm"; // clé publique (faite pour être dans le code)
+// Supabase exige une adresse mail : on en fabrique une à partir du pseudo. Aucun mail n'est jamais envoyé.
+const AUTH_EMAIL_DOMAIN = "gmail.com";
+const ACTIVITY_KEY = "flash420_activity_v1";
+let SYNC_DEBOUNCE_MS = 8000;
+let syncing = false, syncTimer = null, statsTimer = null, lastSyncError = null, lastVisibleSync = 0;
+let acctMode = "login", lbTab = "week", lbRows = null;
+
+/* ---- Appels réseau ---- */
+async function sbFetch(path, { method = "GET", body, token, headers = {} } = {}) {
+  const h = { apikey: SUPABASE_KEY, ...headers };
+  if (body !== undefined) h["Content-Type"] = "application/json";
+  if (token) h.Authorization = "Bearer " + token;
+  const res = await fetch(SUPABASE_URL + path, { method, headers: h, body: body !== undefined ? JSON.stringify(body) : undefined });
+  const txt = await res.text();
+  let data = null;
+  if (txt) { try { data = JSON.parse(txt); } catch (e) { data = txt; } }
+  if (!res.ok) {
+    const err = new Error((data && (data.msg || data.message || data.error_description || data.error)) || ("HTTP " + res.status));
+    err.status = res.status;
+    err.code = data && (data.error_code || data.code);
+    throw err;
+  }
+  return data;
+}
+
+/* ---- Session ---- */
+function loadSession() { try { return JSON.parse(safeGetItem(SESSION_KEY) || "null"); } catch (e) { return null; } }
+function saveSession(s) { if (s) safeSetItem(SESSION_KEY, JSON.stringify(s)); else safeRemoveItem(SESSION_KEY); }
+function sessionFromAuth(d, pseudo) {
+  return {
+    access_token: d.access_token, refresh_token: d.refresh_token,
+    expires_at: d.expires_at || (Math.floor(Date.now() / 1000) + (d.expires_in || 3600)),
+    uid: d.user && d.user.id, pseudo
+  };
+}
+async function getToken() {
+  let s = loadSession();
+  if (!s) return null;
+  if (s.expires_at - 60 < Date.now() / 1000) {
+    try {
+      const d = await sbFetch("/auth/v1/token?grant_type=refresh_token", { method: "POST", body: { refresh_token: s.refresh_token } });
+      s = sessionFromAuth(d, s.pseudo);
+      saveSession(s);
+    } catch (e) {
+      if (e.status === 400 || e.status === 401 || e.status === 403) { saveSession(null); updateAccountUI(); return null; }
+      throw e;
+    }
+  }
+  return s.access_token;
+}
+function pseudoToEmail(p) { return `f420-${p.toLowerCase()}@${AUTH_EMAIL_DOMAIN}`; }
+function validPseudo(p) { return /^[A-Za-z0-9_-]{3,16}$/.test(p); }
+
+/* ---- Activité & statistiques ---- */
+function fmtDay(d) { return d.toLocaleDateString("fr-CA"); }
+function dayAgo(n) { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - n); return d; }
+function loadActivity() {
+  try { const a = JSON.parse(safeGetItem(ACTIVITY_KEY) || "null"); if (a && a.d) return a; } catch (e) {}
+  return { d: {}, total: 0, best: 0 };
+}
+function streakFrom(map) {
+  let i = 0;
+  if (!map[fmtDay(dayAgo(0))]) { if (!map[fmtDay(dayAgo(1))]) return 0; i = 1; }
+  let n = 0;
+  while (map[fmtDay(dayAgo(i))]) { n++; i++; }
+  return n;
+}
+function logActivity(n = 1) {
+  const a = loadActivity();
+  const t = fmtDay(new Date());
+  a.d[t] = (a.d[t] || 0) + n;
+  a.total = (a.total || 0) + n;
+  const keys = Object.keys(a.d).sort();
+  if (keys.length > 400) keys.slice(0, keys.length - 400).forEach(k => delete a.d[k]);
+  const st = streakFrom(a.d);
+  if (st > (a.best || 0)) a.best = st;
+  safeSetItem(ACTIVITY_KEY, JSON.stringify(a));
+  scheduleStatsPush();
+}
+function computeStats() {
+  const a = loadActivity();
+  const last14 = {};
+  for (let i = 0; i < 14; i++) { const k = fmtDay(dayAgo(i)); if (a.d[k]) last14[k] = a.d[k]; }
+  const days = Object.keys(a.d).sort();
+  const streak = streakFrom(a.d);
+  return {
+    activity: last14, streak, best_streak: Math.max(a.best || 0, streak),
+    acquired: allCards.filter(c => (c.box || 0) >= 5).length,
+    total_reviews: a.total || 0,
+    last_active: days.length ? days[days.length - 1] : null
+  };
+}
+async function pushStats(token, sess) {
+  await sbFetch("/rest/v1/players?on_conflict=user_id", {
+    method: "POST", token,
+    headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
+    body: { user_id: sess.uid, pseudo: sess.pseudo, ...computeStats() }
+  });
+}
+function scheduleStatsPush() {
+  if (!loadSession()) return;
+  clearTimeout(statsTimer);
+  statsTimer = setTimeout(async () => {
+    try { const s = loadSession(); const t = await getToken(); if (s && t) await pushStats(t, s); } catch (e) {}
+  }, 6000);
+}
+
+/* ---- Synchronisation de la progression ---- */
+function syncStatusText() {
+  const m = readSyncMeta();
+  if (syncing) return "en cours…";
+  if (lastSyncError) return "erreur (" + lastSyncError + ")";
+  if (navigator.onLine === false) return "hors-ligne";
+  if (m.dirty) return "modifications en attente";
+  if (m.lastSyncAt) return "à jour (" + new Date(m.lastSyncAt).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) + ")";
+  return "—";
+}
+function scheduleSync() {
+  if (!loadSession()) return;
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(() => syncNow(), SYNC_DEBOUNCE_MS);
+  updateAccountUI();
+}
+function applyRemoteProgress(row, uid) {
+  for (const [k, v] of Object.entries(row.data || {})) {
+    if (isAppKey(k) && !NO_SYNC_KEYS.has(k) && typeof v === "string") safeSetItem(k, v);
+  }
+  writeSyncMeta({ uid, serverUpdatedAt: row.updated_at, dirty: false, lastSyncAt: Date.now() });
+  location.reload();
+}
+function askConflict(serverDate) {
+  return new Promise(resolve => {
+    const back = document.createElement("div");
+    back.className = "modal-back";
+    const d = new Date(serverDate).toLocaleString("fr-FR", { dateStyle: "medium", timeStyle: "short" });
+    back.innerHTML = `
+      <div class="modal-card" role="dialog" aria-modal="true">
+        <h3 style="margin:0 0 8px;">Deux versions de ta progression</h3>
+        <p style="margin:0; font-size:13.5px; color:var(--text-muted); line-height:1.5;">
+          Ton compte contient une progression (dernière mise à jour : ${escapeHtml(d)}) et cet appareil en contient une autre.
+          Laquelle garder ? L'autre sera remplacée.
+        </p>
+        <div class="row">
+          <button class="btn btn-secondary" data-choice="local" type="button">Cet appareil</button>
+          <button class="btn btn-primary" data-choice="remote" type="button">Mon compte</button>
+        </div>
+      </div>`;
+    back.querySelectorAll("[data-choice]").forEach(b => b.addEventListener("click", () => { back.remove(); resolve(b.dataset.choice); }));
+    document.body.appendChild(back);
+  });
+}
+async function syncNow() {
+  if (syncing) return;
+  const s = loadSession();
+  if (!s || navigator.onLine === false) { updateAccountUI(); return; }
+  syncing = true; lastSyncError = null; updateAccountUI();
+  try {
+    const token = await getToken();
+    if (!token) return;
+    let meta = readSyncMeta();
+    if (meta.uid !== s.uid) { meta = { uid: s.uid, serverUpdatedAt: null, dirty: false }; writeSyncMeta(meta); }
+    const dirtyAtStart = meta.dirtyAt || 0;
+    const info = (await sbFetch(`/rest/v1/progress?select=updated_at&user_id=eq.${encodeURIComponent(s.uid)}`, { token }))[0] || null;
+    let mustPush = !!meta.dirty || !info;
+    if (info && info.updated_at !== meta.serverUpdatedAt) {
+      const firstWithLocal = meta.serverUpdatedAt === null && hasProgress();
+      let choice = "remote";
+      if (meta.dirty || firstWithLocal) choice = await askConflict(info.updated_at);
+      if (choice === "remote") {
+        const row = (await sbFetch(`/rest/v1/progress?select=data,updated_at&user_id=eq.${encodeURIComponent(s.uid)}`, { token }))[0];
+        if (row) { applyRemoteProgress(row, s.uid); return; }
+      }
+      mustPush = true;
+    }
+    if (mustPush) {
+      const rows = await sbFetch("/rest/v1/progress?on_conflict=user_id&select=updated_at", {
+        method: "POST", token,
+        headers: { Prefer: "resolution=merge-duplicates,return=representation" },
+        body: { user_id: s.uid, data: collectAppData() }
+      });
+      meta = readSyncMeta();
+      meta.serverUpdatedAt = rows[0].updated_at;
+      if ((meta.dirtyAt || 0) === dirtyAtStart) meta.dirty = false; // rien n'a changé pendant l'envoi
+    }
+    meta.lastSyncAt = Date.now();
+    writeSyncMeta(meta);
+    await pushStats(token, s);
+    if (readSyncMeta().dirty) scheduleSync();
+  } catch (e) {
+    lastSyncError = (e && e.message ? String(e.message) : "réseau").slice(0, 60);
+  } finally {
+    syncing = false; updateAccountUI();
+  }
+}
+
+/* ---- Connexion / inscription ---- */
+function setAcctError(msg) {
+  const el = $("acct-error");
+  if (!el) return;
+  el.textContent = msg || "";
+  el.style.display = msg ? "block" : "none";
+}
+function friendlyAuthError(e, mode) {
+  const m = String(e && e.message || "");
+  if (e && e.code === "confirm_required") return "Configuration : dans Supabase, désactive « Confirm email » (Authentication > Sign In / Providers > Email).";
+  if (/already|exists|registered/i.test(m) || (e && e.code === "user_already_exists")) return "Ce pseudo est déjà pris.";
+  if (/invalid login|invalid_credentials/i.test(m) || (e && e.code === "invalid_credentials")) return "Pseudo ou mot de passe incorrect.";
+  if (e && e.status === 429) return "Trop d'essais, réessaie dans quelques minutes.";
+  if (/password/i.test(m) && /short|least|characters|weak/i.test(m)) return "Mot de passe trop court (6 caractères minimum).";
+  if (/invalid/i.test(m) && /email/i.test(m)) return "Le serveur refuse ce pseudo (adresse technique invalide) : " + m;
+  if (e instanceof TypeError || navigator.onLine === false) return "Pas de connexion internet.";
+  return (mode === "signup" ? "Création impossible : " : "Connexion impossible : ") + m;
+}
+async function submitAccount(ev) {
+  ev.preventDefault();
+  setAcctError("");
+  const pseudo = $("acct-pseudo").value.trim();
+  const pw = $("acct-password").value;
+  if (!validPseudo(pseudo)) return setAcctError("Pseudo : 3 à 16 caractères (lettres, chiffres, - ou _).");
+  if (pw.length < 6) return setAcctError("Mot de passe : 6 caractères minimum.");
+  const btn = $("acct-submit");
+  btn.disabled = true;
+  try {
+    const email = pseudoToEmail(pseudo);
+    let sess;
+    if (acctMode === "signup") {
+      const d = await sbFetch("/auth/v1/signup", { method: "POST", body: { email, password: pw } });
+      if (!d || !d.access_token) { const err = new Error("confirm"); err.code = "confirm_required"; throw err; }
+      sess = sessionFromAuth(d, pseudo);
+      saveSession(sess);
+      try { await pushStats(sess.access_token, sess); }
+      catch (e) { saveSession(null); throw e; }
+    } else {
+      const d = await sbFetch("/auth/v1/token?grant_type=password", { method: "POST", body: { email, password: pw } });
+      sess = sessionFromAuth(d, pseudo);
+      try { // on récupère le pseudo avec sa casse d'origine
+        const r = await sbFetch(`/rest/v1/players?select=pseudo&user_id=eq.${encodeURIComponent(sess.uid)}`, { token: sess.access_token });
+        if (r[0] && r[0].pseudo) sess.pseudo = r[0].pseudo;
+      } catch (e) {}
+      saveSession(sess);
+    }
+    writeSyncMeta({ uid: sess.uid, serverUpdatedAt: null, dirty: false });
+    $("acct-password").value = "";
+    showToast(acctMode === "signup" ? "Compte créé, bienvenue " + sess.pseudo + " !" : "Connecté : " + sess.pseudo);
+    updateAccountUI();
+    await syncNow();
+    if (loadSession()) loadLeaderboard();
+  } catch (e) {
+    setAcctError(friendlyAuthError(e, acctMode));
+  } finally {
+    btn.disabled = false;
+  }
+}
+function setAcctMode(mode) {
+  acctMode = mode;
+  $("acct-tab-login").classList.toggle("active", mode === "login");
+  $("acct-tab-signup").classList.toggle("active", mode === "signup");
+  $("acct-submit").textContent = mode === "signup" ? "Créer mon compte" : "Se connecter";
+  $("acct-password").setAttribute("autocomplete", mode === "signup" ? "new-password" : "current-password");
+  setAcctError("");
+}
+function logoutAccount() {
+  saveSession(null);
+  safeRemoveItem(SYNC_META_KEY);
+  lbRows = null;
+  showToast("Déconnecté (tes données restent sur cet appareil)");
+  updateAccountUI();
+}
+async function deleteAccount() {
+  if (!confirm("Supprimer définitivement ton compte, ton classement et ta progression en ligne ? Tes données sur cet appareil sont conservées.")) return;
+  try {
+    const token = await getToken();
+    if (token) await sbFetch("/rest/v1/rpc/delete_my_account", { method: "POST", token, body: {} });
+    logoutAccount();
+    showToast("Compte supprimé");
+  } catch (e) { showToast("Suppression impossible : " + String(e.message).slice(0, 50)); }
+}
+
+/* ---- Classement ---- */
+function enrichRows(rows) {
+  const today = fmtDay(dayAgo(0)), yest = fmtDay(dayAgo(1));
+  const me = loadSession();
+  const mine = computeStats();
+  return rows.map(r0 => {
+    const r = (me && r0.user_id === me.uid) ? { ...r0, ...mine } : r0;
+    let week = 0;
+    for (let i = 0; i < 7; i++) week += Number((r.activity || {})[fmtDay(dayAgo(i))] || 0);
+    const streakNow = (r.last_active && r.last_active >= yest && r.last_active <= today) ? r.streak : 0;
+    return { ...r, week, streakNow, isMe: !!(me && r.user_id === me.uid) };
+  });
+}
+function renderLeaderboard() {
+  const list = $("lb-list");
+  if (!list) return;
+  if (!lbRows) { list.innerHTML = '<p class="card-hint">Chargement…</p>'; return; }
+  const rows = enrichRows(lbRows);
+  const cfg = {
+    week: { key: "week", unit: "révisions", sub: r => `${r.total_reviews} au total` },
+    streak: { key: "streakNow", unit: "jours d'affilée", sub: r => `record : ${Math.max(r.best_streak || 0, r.streakNow)} j` },
+    acquired: { key: "acquired", unit: "cartes acquises", sub: r => `${r.week} révisions cette semaine` }
+  }[lbTab];
+  rows.sort((a, b) => (b[cfg.key] - a[cfg.key]) || (b.total_reviews - a.total_reviews) || String(a.pseudo).localeCompare(String(b.pseudo)));
+  list.innerHTML = "";
+  rows.forEach((r, i) => {
+    const row = document.createElement("div");
+    row.className = "lb-row" + (r.isMe ? " me" : "");
+    row.innerHTML = `<div class="lb-rank">${i + 1}</div>
+      <div class="lb-name">${escapeHtml(r.pseudo)}${r.isMe ? " (toi)" : ""}<small>${escapeHtml(cfg.sub(r))}</small></div>
+      <div class="lb-score">${Number(r[cfg.key]) || 0}<small>${cfg.unit}</small></div>`;
+    list.appendChild(row);
+  });
+  $("lb-note").textContent = rows.length <= 1 ? "Tu es seul pour l'instant : invite tes amis à créer un compte !" : `${rows.length} joueurs`;
+}
+async function loadLeaderboard() {
+  const s = loadSession();
+  if (!s) return;
+  try {
+    const token = await getToken();
+    if (!token) return;
+    try { await pushStats(token, s); } catch (e) {}
+    lbRows = await sbFetch("/rest/v1/players?select=user_id,pseudo,activity,streak,best_streak,acquired,total_reviews,last_active&order=updated_at.desc&limit=200", { token });
+    renderLeaderboard();
+  } catch (e) {
+    $("lb-list").innerHTML = `<p class="card-hint">Impossible de charger le classement (${escapeHtml(String(e.message).slice(0, 60))}).</p>`;
+  }
+}
+
+/* ---- Interface ---- */
+function updateAccountUI() {
+  const s = loadSession();
+  const auth = $("acct-auth-card"), main = $("acct-main");
+  if (!auth || !main) return;
+  auth.style.display = s ? "none" : "block";
+  main.style.display = s ? "block" : "none";
+  if (s) {
+    $("acct-hello").textContent = "Salut " + (s.pseudo || "");
+    $("acct-sync-status").textContent = syncStatusText();
+  }
+  if (typeof refreshBackupStatus === "function") refreshBackupStatus();
+}
+function openLeaderboard() {
+  updateAccountUI();
+  navigateTo("leaderboard");
+  if (loadSession()) { renderLeaderboard(); loadLeaderboard(); syncNow(); }
+}
+$("gnav-classement")?.addEventListener("click", openLeaderboard);
+$("acct-form")?.addEventListener("submit", submitAccount);
+$("acct-tab-login")?.addEventListener("click", () => setAcctMode("login"));
+$("acct-tab-signup")?.addEventListener("click", () => setAcctMode("signup"));
+$("acct-logout")?.addEventListener("click", logoutAccount);
+$("acct-delete")?.addEventListener("click", deleteAccount);
+$("acct-sync-now")?.addEventListener("click", () => { syncNow().then(() => showToast(lastSyncError ? "Échec de la synchronisation" : "Synchronisé")); });
+$("lb-refresh")?.addEventListener("click", loadLeaderboard);
+document.querySelectorAll("[data-lb]").forEach(b => b.addEventListener("click", () => {
+  lbTab = b.dataset.lb;
+  document.querySelectorAll("[data-lb]").forEach(x => x.classList.toggle("active", x === b));
+  renderLeaderboard();
+}));
+
+function initAccount() {
+  updateAccountUI();
+  if (!loadSession()) return;
+  setTimeout(syncNow, 1200);
+  document.addEventListener("visibilitychange", () => {
+    if (!loadSession()) return;
+    if (document.visibilityState === "hidden") { if (readSyncMeta().dirty) syncNow(); }
+    else if (Date.now() - lastVisibleSync > 20000) { lastVisibleSync = Date.now(); syncNow(); }
+  });
+  window.addEventListener("online", () => syncNow());
+  setInterval(() => { if (document.visibilityState === "visible") syncNow(); }, 300000);
+}
+
 const wasFreshInstall = !safeGetItem(STORAGE_KEY);
 
 loadState();
@@ -5070,6 +5560,7 @@ refreshBackupReminder();
 refreshBackupStatus();
 recoverFromMirrorIfFresh(wasFreshInstall);
 requestPersistence();
+initAccount();
 try { if (sessionStorage.getItem("flash420_recovered") === "1" && !wasFreshInstall) { sessionStorage.removeItem("flash420_recovered"); setTimeout(() => showToast("Progression récupérée depuis la copie de secours"), 800); } } catch (e) {}
 if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
   navigator.serviceWorker.register("sw.js").catch(() => {});

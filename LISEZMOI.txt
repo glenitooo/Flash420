@@ -1,4 +1,4 @@
-FLASH420 v4 - mode d'emploi
+FLASH420 v6 - mode d'emploi
 
 FICHIERS (à mettre ensemble, dans le même dossier de ton hébergement) :
   index.html            le site
@@ -24,3 +24,24 @@ RÉGLAGES (en haut du script, dans index.html) :
   ACQUIRED_REVIEW_DAYS  jours avant qu'une carte acquise (5/5) revienne (90)
 
 RACCOURCIS CLAVIER : Espace = afficher la réponse ; 1 / 2 / 3 = Raté / J'hésite / Réussi.
+
+RÉVISION (v5) :
+  - Seules les cartes dues aujourd'hui sont proposées, jamais deux fois.
+  - Tu peux enchaîner autant de packs de 20 que tu veux ("Continuer").
+  - Une carte réussie ne revient jamais avant son délai (3, 7, 15, 30, 60 jours) ;
+    les retours sont répartis sur plusieurs jours pour éviter les journées surchargées.
+  - Raté : la carte revient demain et perd quelques boîtes (4 -> 2, 3 -> 1, 2 -> 1, 1 -> 0).
+
+ANIMATIONS (v6) :
+  - Changement de page : la page glisse (vers la droite en avançant, vers la gauche en revenant),
+    l'en-tête et la barre du bas restent fixes. Changement de thème en fondu.
+  - Cartes : retournement 3D et arrivée de la carte suivante par la droite.
+  - Si ton appareil est réglé sur "Réduire les animations", tout est instantané.
+
+COMPTES, SYNCHRO ET CLASSEMENT (v7) :
+  - Onglet "Classement" : crée un compte avec juste un pseudo + un mot de passe (6 caractères min.).
+  - Ta progression se synchronise entre appareils (envoi automatique quelques secondes après chaque modification).
+  - Si deux versions existent (compte et appareil), une fenêtre te demande laquelle garder.
+  - Classement entre amis : cartes révisées sur 7 jours, série de jours, cartes acquises.
+  - PAS de récupération de mot de passe : note-le bien. Exporte quand même une sauvegarde de temps en temps.
+  - Mise en place côté Supabase : voir supabase_setup.sql (à coller dans SQL Editor, une seule fois).
