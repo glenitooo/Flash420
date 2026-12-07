@@ -45,3 +45,8 @@ COMPTES, SYNCHRO ET CLASSEMENT (v7) :
   - Classement entre amis : cartes révisées sur 7 jours, série de jours, cartes acquises.
   - PAS de récupération de mot de passe : note-le bien. Exporte quand même une sauvegarde de temps en temps.
   - Mise en place côté Supabase : voir supabase_setup.sql (à coller dans SQL Editor, une seule fois).
+
+INTRODUCTION (v8) :
+  - À la toute première ouverture (une seule fois par appareil/compte), un tutoriel s'affiche :
+    5 cartes d'essai, score, schéma des boîtes de Leitner, présentation du compte, conseil de sauvegarde.
+  - On peut la fermer avec "Passer", et la revoir via Import/Export > "Introduction" > Revoir.

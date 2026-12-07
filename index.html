@@ -987,6 +987,29 @@
   .lb-score { font-weight: 800; color: var(--accent); font-size: 18px; text-align: right; }
   .lb-score small { display: block; font-size: 11px; font-weight: 600; color: var(--text-muted); }
   .acct-error { color: #ef4444; font-size: 13px; font-weight: 700; margin: 0 0 10px; display: none; }
+
+  .intro-back { position: fixed; inset: 0; z-index: 200; background: rgba(0,0,0,.62); display: grid; place-items: center; padding: 16px; animation: introIn .25s ease; }
+  .intro-back.out { opacity: 0; transition: opacity .25s ease; }
+  @keyframes introIn { from { opacity: 0; } to { opacity: 1; } }
+  .intro-card { position: relative; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 20px; padding: 26px 20px 16px; max-width: 460px; width: 100%; max-height: 92vh; overflow-y: auto; box-shadow: var(--shadow); }
+  .intro-skip { position: absolute; top: 10px; right: 12px; background: none; border: 0; color: var(--text-muted); font: inherit; font-size: 13px; cursor: pointer; padding: 6px; }
+  .intro-body h2 { margin: 6px 0 10px; font-size: 21px; }
+  .intro-body p { margin: 0 0 10px; line-height: 1.55; font-size: 14.5px; }
+  .intro-emoji { font-size: 40px; line-height: 1; }
+  .intro-small { font-size: 12.5px !important; color: var(--text-muted); }
+  .intro-count { font-size: 12.5px; color: var(--text-muted); margin-bottom: 8px; }
+  .intro-flash { background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px; padding: 18px 14px; min-height: 130px; display: flex; flex-direction: column; justify-content: center; gap: 12px; margin-bottom: 12px; }
+  .intro-q { font-weight: 600; font-size: 16px; line-height: 1.5; }
+  .intro-a { padding-top: 10px; border-top: 1px dashed var(--border); color: var(--accent); font-size: 16px; }
+  .intro-hint { font-size: 12.5px; color: var(--text-muted); }
+  .intro-row, .intro-nav { display: flex; gap: 10px; justify-content: space-between; align-items: center; margin-top: 12px; }
+  .intro-row .btn { flex: 1; }
+  .intro-dots { display: flex; gap: 6px; justify-content: center; margin-top: 14px; }
+  .intro-dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--border); transition: all .2s; }
+  .intro-dots i.on { background: var(--accent); width: 18px; border-radius: 4px; }
+  .ibox { animation: iboxIn .5s both cubic-bezier(.2,.8,.2,1); }
+  @keyframes iboxIn { from { opacity: 0; transform: translateY(8px); } }
+  @media (prefers-reduced-motion: reduce) { .intro-back, .ibox { animation: none; } }
   .modal-back { position: fixed; inset: 0; background: rgba(0,0,0,.6); z-index: 100; display: grid; place-items: center; padding: 20px; }
   .modal-card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 20px; max-width: 420px; width: 100%; box-shadow: var(--shadow); }
   .modal-card .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
@@ -1769,6 +1792,7 @@
       <div class="status-line"><span>Copie de secours interne</span><b id="status-mirror">—</b></div>
       <div class="status-line"><span>Compte (synchronisation)</span><b id="status-account">—</b></div>
       <div class="status-line"><span>Installé sur l'écran d'accueil</span><b id="status-installed">—</b></div>
+      <div class="status-line"><span>Introduction</span><button class="btn btn-secondary" id="btn-replay-intro" type="button" style="padding:4px 10px;font-size:12.5px;">Revoir</button></div>
       <div style="display:flex; gap:10px; flex-wrap:wrap; margin:14px 0 6px;">
         <button class="btn btn-primary" id="btn-backup-share" type="button" style="flex:1;">Sauvegarder / Envoyer</button>
         <button class="btn btn-secondary" id="btn-backup-download" type="button" style="flex:1;">Télécharger le fichier</button>
@@ -5559,8 +5583,120 @@ applyHomeDsBanner();
 refreshBackupReminder();
 refreshBackupStatus();
 recoverFromMirrorIfFresh(wasFreshInstall);
+/* ====== v8 : introduction (affichée une seule fois) ====== */
+const INTRO_KEY = "flash420_intro_done_v1";
+const INTRO_CARDS = [
+  { q: "Que vaut $\\cos^2 x + \\sin^2 x$ ?", a: "$1$ pour tout réel $x$." },
+  { q: "Dérivée de $x \\mapsto \\ln x$ sur $\\mathbb{R}_+^*$ ?", a: "$\\dfrac{1}{x}$" },
+  { q: "Deuxième loi de Newton (référentiel galiléen) ?", a: "$\\sum \\vec F = m\\,\\vec a$" },
+  { q: "Formule d'Euler : $e^{i\\theta} = \;?$", a: "$\\cos\\theta + i\\sin\\theta$" },
+  { q: "Unité SI de la force, en unités de base ?", a: "Le newton : $1\\,\\mathrm{N} = 1\\,\\mathrm{kg\\cdot m\\cdot s^{-2}}$" }
+];
+let introEl = null, introStep = 0, introScore = 0, introCard = 0, introRevealed = false;
+function introSeen() { return !!safeGetItem(INTRO_KEY); }
+function introFinish() {
+  safeSetItem(INTRO_KEY, "1");
+  if (introEl) { introEl.classList.add("out"); const e = introEl; setTimeout(() => e.remove(), prefersReducedMotion() ? 0 : 280); introEl = null; }
+  document.body.style.overflow = "";
+}
+function introDiagram() {
+  const d = [3, 7, 15, 30, 60];
+  const boxes = d.map((n, i) => `
+    <g transform="translate(${10 + i * 62},46)"><g class="ibox" style="animation-delay:${i * 0.18}s">
+      <rect width="54" height="58" rx="10" fill="var(--surface-2)" stroke="${i === 4 ? "var(--accent)" : "var(--border)"}" stroke-width="${i === 4 ? 2 : 1}"/>
+      <text x="27" y="22" text-anchor="middle" font-size="11" fill="var(--text-muted)">Boîte ${i + 1}</text>
+      <text x="27" y="44" text-anchor="middle" font-size="15" font-weight="700" fill="var(--text)">${n} j</text>
+    </g></g>`).join("");
+  const arrows = [0, 1, 2, 3].map(i => `<path d="M${66 + i * 62} 75 h6" stroke="var(--accent)" stroke-width="2" fill="none" marker-end="url(#ah)"/>`).join("");
+  return `<svg viewBox="0 0 330 162" width="100%" role="img" aria-label="Schéma des boîtes de Leitner">
+    <defs><marker id="ah" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="var(--accent)"/></marker></defs>
+    ${boxes}${arrows}
+    <text x="165" y="26" text-anchor="middle" font-size="11.5" fill="var(--text)">Réussi → tu avances d'une boîte (délai plus long)</text>
+    <path d="M250 112 C250 146 80 146 80 112" stroke="#d14b4b" stroke-width="2" fill="none" marker-end="url(#ah2)" stroke-dasharray="5 4"/>
+    <defs><marker id="ah2" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#d14b4b"/></marker></defs>
+    <text x="165" y="160" text-anchor="middle" font-size="11.5" fill="var(--text)">Raté → tu recules de quelques boîtes, retour demain</text>
+  </svg>`;
+}
+function introSlides() {
+  return [
+    () => `<div class="intro-emoji">👋</div><h2>Bienvenue sur Flash420</h2>
+      <p>Des flashcards de révision pour la prépa (maths, physique, chimie, SI, anglais, espagnol), avec un système qui te fait revoir chaque carte <b>au bon moment</b>.</p>
+      <p>Un petit tour de 1 minute : tu vas essayer 5 cartes, puis comprendre comment ça marche.</p>`,
+    () => {
+      if (introCard >= INTRO_CARDS.length) return "";
+      const c = INTRO_CARDS[introCard];
+      return `<div class="intro-count">Carte d'essai ${introCard + 1} / ${INTRO_CARDS.length}</div>
+      <div class="intro-flash"><div class="intro-q">${c.q}</div>
+      ${introRevealed ? `<div class="intro-a">${c.a}</div>` : `<div class="intro-hint">Réfléchis à la réponse, puis révèle-la.</div>`}</div>
+      ${introRevealed
+        ? `<p class="intro-small">Tu le savais ?</p><div class="intro-row"><button class="btn btn-secondary" data-ans="0" type="button">Non, raté</button><button class="btn btn-primary" data-ans="1" type="button">Oui, réussi</button></div>`
+        : `<div class="intro-row"><button class="btn btn-primary" data-reveal="1" type="button">Voir la réponse</button></div>`}
+      <p class="intro-small">Ces cartes d'essai ne comptent pas dans ta progression.</p>`;
+    },
+    () => `<div class="intro-emoji">${introScore >= 4 ? "🎉" : "👍"}</div><h2>Score : ${introScore} / ${INTRO_CARDS.length}</h2>
+      <p>${introScore === INTRO_CARDS.length ? "100 % : parfait !" : "Peu importe le score : c'est justement les cartes ratées qui t'aident à progresser."}</p>
+      <p>Dans le vrai site, chaque réponse décide <b>quand</b> la carte reviendra.</p>`,
+    () => `<h2>Les boîtes de Leitner</h2>${introDiagram()}
+      <p class="intro-small">Une carte réussie ne revient <b>jamais</b> avant son délai. Au bout de la boîte 5, elle est « acquise ». Résultat : peu de cartes par jour, et seulement celles qu'il faut.</p>`,
+    () => `<div class="intro-emoji">🏆</div><h2>Compte et amis (facultatif)</h2>
+      <p>Avec seulement un <b>pseudo</b> et un <b>mot de passe</b>, tu retrouves ta progression sur tous tes appareils et tu te compares à tes amis dans l'onglet <b>Classement</b>.</p>
+      <p class="intro-small">Pas d'email, donc pas de récupération de mot de passe : note-le bien.</p>`,
+    () => `<div class="intro-emoji">💾</div><h2>Pense à sauvegarder</h2>
+      <p>Tes cartes sont gardées dans ton navigateur. Par sécurité, <b>exporte une sauvegarde après chaque séance de révision</b> (bouton « Sauvegarder » sur l'accueil) : tu pourras tout recharger en cas de perte.</p>
+      <p>Avec un compte, la synchronisation le fait pour toi, mais une sauvegarde de temps en temps ne fait pas de mal.</p>`
+  ];
+}
+function renderIntro() {
+  if (!introEl) return;
+  const slides = introSlides();
+  const total = 6;
+  // l'étape 1 (cartes d'essai) gère sa propre fin
+  const body = slides[introStep]();
+  const last = introStep === total - 1;
+  const isCards = introStep === 1;
+  const nav = isCards ? "" : `<div class="intro-nav">
+      ${introStep > 0 && introStep !== 2 ? `<button class="btn btn-secondary" data-prev="1" type="button">Retour</button>` : "<span></span>"}
+      ${last ? `<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button class="btn btn-secondary" data-acct="1" type="button">Créer un compte</button><button class="btn btn-primary" data-done="1" type="button">C'est parti !</button></div>`
+             : `<button class="btn btn-primary" data-next="1" type="button">${introStep === 0 ? "Commencer" : "Suivant"}</button>`}
+    </div>`;
+  const dots = Array.from({ length: total }, (_, i) => `<i class="${i === introStep ? "on" : ""}"></i>`).join("");
+  introEl.innerHTML = `<div class="intro-card" role="dialog" aria-modal="true" aria-label="Introduction">
+      <button class="intro-skip" data-done="1" type="button">Passer</button>
+      <div class="intro-body" id="intro-body">${body}</div>${nav}<div class="intro-dots">${dots}</div></div>`;
+  renderMathInEl(introEl);
+  const b = introEl.querySelector("#intro-body");
+  if (b && !prefersReducedMotion() && b.animate) b.animate([{ opacity: 0, transform: "translateX(18px)" }, { opacity: 1, transform: "none" }], { duration: 260, easing: "cubic-bezier(.2,.8,.2,1)" });
+}
+function introGo(n) { introStep = n; renderIntro(); }
+function showIntro(force) {
+  if (introEl) return;
+  introStep = 0; introScore = 0; introCard = 0; introRevealed = false;
+  introEl = document.createElement("div");
+  introEl.className = "intro-back";
+  document.body.appendChild(introEl);
+  document.body.style.overflow = "hidden";
+  introEl.addEventListener("click", ev => {
+    const t = ev.target.closest("button"); if (!t) return;
+    if (t.dataset.done) return introFinish();
+    if (t.dataset.acct) { introFinish(); setTimeout(openLeaderboard, 320); return; }
+    if (t.dataset.next) return introGo(introStep + 1);
+    if (t.dataset.prev) return introGo(introStep - 1);
+    if (t.dataset.reveal) { introRevealed = true; return renderIntro(); }
+    if (t.dataset.ans !== undefined) {
+      if (t.dataset.ans === "1") introScore++;
+      introCard++; introRevealed = false;
+      return introCard >= INTRO_CARDS.length ? introGo(2) : renderIntro();
+    }
+  });
+  document.addEventListener("keydown", function esc(e) { if (!introEl) return document.removeEventListener("keydown", esc); if (e.key === "Escape") introFinish(); });
+  renderIntro();
+}
+function maybeShowIntro() { if (!introSeen()) setTimeout(() => showIntro(false), 500); }
+$("btn-replay-intro")?.addEventListener("click", () => showIntro(true));
+
 requestPersistence();
 initAccount();
+maybeShowIntro();
 try { if (sessionStorage.getItem("flash420_recovered") === "1" && !wasFreshInstall) { sessionStorage.removeItem("flash420_recovered"); setTimeout(() => showToast("Progression récupérée depuis la copie de secours"), 800); } } catch (e) {}
 if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
   navigator.serviceWorker.register("sw.js").catch(() => {});
