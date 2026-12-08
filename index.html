@@ -2036,7 +2036,7 @@ function safeSetItem(k, v) {
   }
 }
 function safeRemoveItem(k) { try { window.localStorage.removeItem(k); } catch (e) {} }
-const NEXT_DS = { label: "Physique-Chimie", subjects: ["physique", "chimie"] }; // mets null pour masquer la bannière
+const NEXT_DS = null; // bannière « DS à venir » masquée (mets { label: "...", subjects: [...] } pour la réafficher)
 const ACQUIRED_REVIEW_DAYS = 90;
 const DELETED_DEFAULTS_KEY = "flash420_deleted_default_ids_v1";
 let deletedDefaultIds = (() => { try { return new Set(JSON.parse(safeGetItem(DELETED_DEFAULTS_KEY) || "[]")); } catch (e) { return new Set(); } })();

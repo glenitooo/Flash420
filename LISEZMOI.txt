@@ -50,3 +50,7 @@ INTRODUCTION (v8) :
   - À la toute première ouverture (une seule fois par appareil/compte), un tutoriel s'affiche :
     5 cartes d'essai, score, schéma des boîtes de Leitner, présentation du compte, conseil de sauvegarde.
   - On peut la fermer avec "Passer", et la revoir via Import/Export > "Introduction" > Revoir.
+
+VERSION 10 :
+  - La bannière "DS à venir" de l'accueil est masquée. Pour la réafficher, dans index.html, remplacer
+    "const NEXT_DS = null;" par "const NEXT_DS = { label: "Physique-Chimie", subjects: ["physique", "chimie"] };".
