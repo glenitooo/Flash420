@@ -60,3 +60,12 @@ AMIS ET DUELS 1v1 (v11) :
   - Onglet Classement : carte "Duel 1v1" (matière, chapitre, 5/10/15 questions) et carte "Amis".
   - Invitation par pseudo ou depuis la liste d'amis. L'adversaire doit avoir le site ouvert.
   - QCM de 4 propositions proches, 20 s par question, points = 100 + bonus de rapidité.
+
+VERSION 12 :
+  - Interface Amis / Duel refaite (avatars, sections, boutons alignés, état vide).
+  - "Mode Préparation DS" renommé "Session multi-chapitres".
+
+VERSION 13
+- 39 nouvelles cartes de maths issues de tes fiches manuscrites :
+  chapitres "Nombres réels" (6), "Matrices" (26), "Systèmes linéaires" (7).
+- Les utilisateurs existants les reçoivent automatiquement (aucune carte existante n'est modifiée).

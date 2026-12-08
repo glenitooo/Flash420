@@ -1,5 +1,5 @@
 /* Flash420 — service worker : fonctionne hors-ligne (page + KaTeX) */
-const VERSION = "flash420-v11";
+const VERSION = "flash420-v13";
 const KATEX = "https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/";
 const FONTS = ["AMS-Regular","Main-Regular","Main-Bold","Main-Italic","Main-BoldItalic","Math-Italic","Math-BoldItalic",
   "Size1-Regular","Size2-Regular","Size3-Regular","Size4-Regular","Caligraphic-Regular","Caligraphic-Bold",
