@@ -54,3 +54,9 @@ INTRODUCTION (v8) :
 VERSION 10 :
   - La bannière "DS à venir" de l'accueil est masquée. Pour la réafficher, dans index.html, remplacer
     "const NEXT_DS = null;" par "const NEXT_DS = { label: "Physique-Chimie", subjects: ["physique", "chimie"] };".
+
+AMIS ET DUELS 1v1 (v11) :
+  - Étape unique : coller supabase_duels.sql dans Supabase > SQL Editor > Run (après supabase_setup.sql).
+  - Onglet Classement : carte "Duel 1v1" (matière, chapitre, 5/10/15 questions) et carte "Amis".
+  - Invitation par pseudo ou depuis la liste d'amis. L'adversaire doit avoir le site ouvert.
+  - QCM de 4 propositions proches, 20 s par question, points = 100 + bonus de rapidité.

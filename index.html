@@ -1010,6 +1010,50 @@
   .ibox { animation: iboxIn .5s both cubic-bezier(.2,.8,.2,1); }
   @keyframes iboxIn { from { opacity: 0; transform: translateY(8px); } }
   @media (prefers-reduced-motion: reduce) { .intro-back, .ibox { animation: none; } }
+  /* ===== Duels (v11) ===== */
+  .duel-form { display: grid; grid-template-columns: 1fr 1fr 80px; gap: 8px; margin-bottom: 10px; }
+  .duel-form label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--text-muted); min-width: 0; }
+  .duel-form select { width: 100%; min-width: 0; }
+  .duel-pseudo-row { display: flex; gap: 8px; }
+  .duel-pseudo-row input { flex: 1; min-width: 0; }
+  .friend-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--border); flex-shrink: 0; }
+  .friend-dot.on { background: #2fbf71; box-shadow: 0 0 0 3px rgba(47,191,113,.25); }
+  #duel-toast { position: fixed; top: 10px; left: 0; right: 0; z-index: 180; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 0 12px; pointer-events: none; }
+  .duel-invite { pointer-events: auto; background: var(--surface); color: var(--text); border: 1px solid var(--accent); border-radius: 16px; padding: 12px 14px; width: 100%; max-width: 420px; box-shadow: var(--shadow); animation: duelPop .3s cubic-bezier(.2,.8,.2,1); }
+  @keyframes duelPop { from { opacity: 0; transform: translateY(-14px); } }
+  .duel-invite-t { font-weight: 700; margin-bottom: 2px; }
+  .duel-invite-s { font-size: 12.5px; color: var(--text-muted); margin-bottom: 8px; }
+  .duel-invite-row { display: flex; gap: 8px; }
+  .duel-invite-row .btn { flex: 1; }
+  .duel-back { position: fixed; inset: 0; z-index: 210; background: rgba(0,0,0,.72); display: grid; place-items: center; padding: 12px; overflow-y: auto; }
+  .duel-card { background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 20px; padding: 18px 16px 14px; width: 100%; max-width: 520px; max-height: 94vh; overflow-y: auto; box-shadow: var(--shadow); }
+  .duel-card h2 { margin: 4px 0 8px; font-size: 21px; text-align: center; }
+  .duel-card h3 { margin: 14px 0 6px; font-size: 14px; }
+  .duel-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; margin-bottom: 8px; }
+  .duel-score { font-weight: 800; }
+  .duel-q { color: var(--text-muted); font-size: 12px; }
+  .duel-bar-wrap { height: 8px; border-radius: 6px; background: var(--surface-2); overflow: hidden; }
+  .duel-bar { height: 100%; width: 100%; background: var(--accent); border-radius: 6px; }
+  .duel-sec { text-align: right; font-size: 12px; color: var(--text-muted); margin: 3px 0 8px; }
+  .duel-tag { font-size: 11.5px; color: var(--text-muted); margin-bottom: 4px; }
+  .duel-qtext { font-weight: 700; font-size: 16.5px; line-height: 1.5; margin-bottom: 12px; }
+  .duel-opts { display: flex; flex-direction: column; gap: 8px; }
+  .duel-opt { position: relative; text-align: left; font: inherit; font-size: 14px; line-height: 1.45; color: var(--text); background: var(--surface-2); border: 1.5px solid var(--border); border-radius: 12px; padding: 11px 12px; cursor: pointer; transition: transform .12s, border-color .15s, background .15s; }
+  .duel-opt:active:not(:disabled) { transform: scale(.985); }
+  .duel-opt.sel { border-color: var(--accent); }
+  .duel-opt.ok { border-color: #2fbf71; background: rgba(47,191,113,.16); }
+  .duel-opt.bad { border-color: #d14b4b; background: rgba(209,75,75,.16); }
+  .duel-opt-t, .duel-qtext, .duel-review-q, .duel-review-a { white-space: pre-line; overflow-wrap: anywhere; }
+  .duel-opt:disabled { cursor: default; opacity: 1; }
+  .duel-opp { display: block; margin-top: 4px; font-size: 11.5px; color: var(--text-muted); }
+  .duel-center { text-align: center; margin: 10px 0; font-size: 14.5px; }
+  .duel-final { font-size: 19px; font-weight: 800; }
+  .duel-quit { display: block; margin: 12px auto 0; background: none; border: 0; color: var(--text-muted); font: inherit; font-size: 12.5px; cursor: pointer; padding: 6px; }
+  .duel-recap { display: flex; flex-direction: column; gap: 3px; font-size: 13px; background: var(--surface-2); border-radius: 12px; padding: 8px 10px; }
+  .duel-rrow { display: grid; grid-template-columns: 28px 1fr 1fr; gap: 8px; }
+  .duel-review { border: 1px solid var(--border); border-radius: 12px; padding: 8px 10px; margin-bottom: 6px; font-size: 13px; }
+  .duel-review-q { color: var(--text-muted); margin-bottom: 3px; }
+  .duel-review-a { color: #2fbf71; font-weight: 600; }
   .modal-back { position: fixed; inset: 0; background: rgba(0,0,0,.6); z-index: 100; display: grid; place-items: center; padding: 20px; }
   .modal-card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 20px; max-width: 420px; width: 100%; box-shadow: var(--shadow); }
   .modal-card .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
@@ -1892,6 +1936,30 @@
           <button class="btn btn-secondary" id="acct-logout" type="button" style="flex:1;">Se déconnecter</button>
         </div>
         <button class="icon-del" id="acct-delete" type="button" style="margin-top:12px;">Supprimer mon compte et mes données</button>
+      </div>
+      <div class="box-card" id="duel-card">
+        <h3 style="margin:0 0 4px;">⚔️ Duel 1v1</h3>
+        <p class="card-hint" style="margin:0 0 10px;">Mêmes questions pour vous deux, 4 propositions proches, 20 secondes par question. Plus tu réponds vite, plus tu marques.</p>
+        <div class="duel-form">
+          <label>Matière<select id="duel-subj"></select></label>
+          <label>Chapitre<select id="duel-chap"></select></label>
+          <label>Questions<select id="duel-n"><option value="5">5</option><option value="10" selected>10</option><option value="15">15</option></select></label>
+        </div>
+        <div class="duel-pseudo-row">
+          <input type="text" id="duel-pseudo" placeholder="Défier un pseudo" maxlength="16" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" />
+          <button class="btn btn-primary" id="duel-go" type="button">Défier</button>
+        </div>
+        <p class="card-hint" id="duel-msg" style="margin:8px 0 0;"></p>
+        <p class="card-hint" style="margin:6px 0 0;">Ou choisis un ami dans la liste ci-dessous. Ton adversaire doit avoir le site ouvert pour voir l'invitation.</p>
+      </div>
+      <div class="box-card" id="friends-card">
+        <h3 style="margin:0 0 10px;">Amis</h3>
+        <div class="duel-pseudo-row">
+          <input type="text" id="friend-pseudo" placeholder="Pseudo d'un ami" maxlength="16" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" />
+          <button class="btn btn-secondary" id="friend-add" type="button">Ajouter</button>
+        </div>
+        <p class="card-hint" id="friend-msg" style="margin:6px 0 10px;"></p>
+        <div id="friends-list"></div>
       </div>
       <div class="box-card">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
@@ -5533,12 +5601,13 @@ function updateAccountUI() {
     $("acct-hello").textContent = "Salut " + (s.pseudo || "");
     $("acct-sync-status").textContent = syncStatusText();
   }
+  if (typeof duelStart === "function") { if (s) duelStart(); else duelStop(); }
   if (typeof refreshBackupStatus === "function") refreshBackupStatus();
 }
 function openLeaderboard() {
   updateAccountUI();
   navigateTo("leaderboard");
-  if (loadSession()) { renderLeaderboard(); loadLeaderboard(); syncNow(); }
+  if (loadSession()) { renderLeaderboard(); loadLeaderboard(); syncNow(); duelFillForm(); duelLoadFriends(); }
 }
 $("gnav-classement")?.addEventListener("click", openLeaderboard);
 $("acct-form")?.addEventListener("submit", submitAccount);
@@ -5693,6 +5762,452 @@ function showIntro(force) {
 }
 function maybeShowIntro() { if (!introSeen()) setTimeout(() => showIntro(false), 500); }
 $("btn-replay-intro")?.addEventListener("click", () => showIntro(true));
+
+/* ====== v11 : amis + duels 1v1 ====== */
+const DUEL_Q_MS = 20000;
+const DUEL_ACTIVE_KEY = "flash420_duel_active";
+const duel = { id: null, state: null, offset: 0, busy: false, invites: [], friends: [], timer: null, uiTimer: null,
+  lastInv: 0, lastHb: 0, lastFr: 0, lastGet: 0, lastAdv: 0, revealFor: -1, revealAt: 0, pending: null, pendingQ: -1,
+  viewKey: "", overlay: null, settings: null, msg: "" };
+async function rpc(name, args) {
+  const t = await getToken();
+  if (!t) throw new Error("not_logged");
+  return sbFetch("/rest/v1/rpc/" + name, { method: "POST", body: args || {}, token: t });
+}
+function duelNow() { return Date.now() + duel.offset; }
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+
+/* ---- Génération des questions (QCM à propositions proches) ---- */
+const DUEL_SUBJECTS = [
+  ["maths", "Maths — cours"], ["maths_colle8", "Maths — Colle 8"], ["maths_colle10", "Maths — Colle 10"],
+  ["maths_colle11", "Maths — Colle 11"], ["physique", "Physique"], ["chimie", "Chimie"], ["si", "SI"]
+];
+const DUEL_MAX_ANSWER_LEN = 200;
+function duelFam(subj) { return String(subj).indexOf("maths") === 0 ? "maths" : subj; }
+function duelRecords() {
+  const known = new Set(DUEL_SUBJECTS.map(x => x[0]));
+  const out = [];
+  allCards.forEach(c => {
+    const subj = c.subject || "maths";
+    if (!known.has(subj) || !c.recto || !c.verso) return;
+    if (String(c.verso).length > DUEL_MAX_ANSWER_LEN) return;
+    out.push({ q: String(c.recto), a: String(c.verso), subj, fam: duelFam(subj), chap: c.chapter || "" });
+  });
+  ANGLAIS_COLLE5_CARDS.forEach(c => {
+    if (!c.en || !c.fr) return;
+    out.push({ q: "Traduction de : « " + c.en + " »" + (c.phonetic ? " " + c.phonetic : ""), a: c.fr, subj: "ANG", fam: "ang", chap: c.sub || "" });
+  });
+  return out;
+}
+function duelSubjectList() {
+  const recs = duelRecords();
+  const count = k => recs.filter(r => k === "ALL" ? true : k === "MATHS_ALL" ? r.fam === "maths" : r.subj === k).length;
+  const list = [{ key: "ALL", label: "Tout mélanger" }];
+  if (recs.filter(r => r.fam === "maths").length >= 5) list.push({ key: "MATHS_ALL", label: "Maths — tout" });
+  DUEL_SUBJECTS.forEach(([k, l]) => { if (count(k) >= 5) list.push({ key: k, label: l }); });
+  if (count("ANG") >= 5) list.push({ key: "ANG", label: "Anglais — vocabulaire Colle 5" });
+  return list;
+}
+function duelChapters(key) {
+  const set = new Set();
+  duelRecords().forEach(r => {
+    if (key === "ALL" || (key === "MATHS_ALL" ? r.fam === "maths" : r.subj === key)) if (r.chap) set.add(r.chap);
+  });
+  return Array.from(set);
+}
+function duelNorm(s) { return String(s).replace(/\$/g, "").replace(/\s+/g, " ").trim().toLowerCase(); }
+function duelTokens(s) {
+  const m = duelNorm(s).match(/\\[a-z]+|[\p{L}\p{N}]+|[^\s\p{L}\p{N}]/gu);
+  return new Set(m || []);
+}
+function duelJaccard(A, B) {
+  if (!A.size && !B.size) return 1;
+  let i = 0; A.forEach(x => { if (B.has(x)) i++; });
+  return i / (A.size + B.size - i);
+}
+function duelShuffle(a) { const r = a.slice(); for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; }
+function duelBuildQuestions(subjKey, chap, n) {
+  const all = duelRecords();
+  all.forEach(r => { r._t = duelTokens(r.a); r._n = duelNorm(r.a); r._qt = duelTokens(r.q); });
+  let sel = all.filter(r => subjKey === "ALL" ? true : subjKey === "MATHS_ALL" ? r.fam === "maths" : r.subj === subjKey);
+  if (chap && chap !== "ALL") sel = sel.filter(r => r.chap === chap);
+  const seenQ = new Set();
+  sel = duelShuffle(sel).filter(r => { const k = duelNorm(r.q); if (seenQ.has(k)) return false; seenQ.add(k); return true; });
+  const questions = [], keys = [];
+  for (const r of sel) {
+    if (questions.length >= n) break;
+    const cands = [];
+    for (const o of all) {
+      if (o === r || o.fam !== r.fam || o._n === r._n) continue;
+      const j = duelJaccard(r._t, o._t);
+      if (j > 0.8) continue;
+      const lenSim = 1 - Math.abs(r.a.length - o.a.length) / Math.max(r.a.length, o.a.length, 1);
+      const qj = duelJaccard(r._qt, o._qt);
+      cands.push({ o, s: 0.4 * j + 0.2 * lenSim + 0.2 * qj + (o.chap === r.chap ? 0.2 : 0) });
+    }
+    cands.sort((x, y) => y.s - x.s);
+    const picked = [];
+    for (const c of cands) {
+      if (picked.length >= 6) break;
+      if (picked.some(p => p._n === c.o._n || duelJaccard(p._t, c.o._t) > 0.85)) continue;
+      picked.push(c.o);
+    }
+    const d = duelShuffle(picked).slice(0, 3);
+    if (d.length < 1) continue;
+    const opts = duelShuffle([{ t: r.a, ok: true }].concat(d.map(x => ({ t: x.a, ok: false }))));
+    questions.push({ q: r.q, opts: opts.map(x => x.t), tag: r.chap || "" });
+    keys.push(opts.findIndex(x => x.ok));
+  }
+  return { questions, keys };
+}
+
+/* ---- Heartbeat, invitations, amis ---- */
+async function duelHeartbeat() {
+  const s = loadSession(); if (!s) return;
+  try {
+    const t = await getToken();
+    await sbFetch("/rest/v1/players?user_id=eq." + encodeURIComponent(s.uid), { method: "PATCH", token: t, body: { last_seen: new Date().toISOString() } });
+  } catch (e) {}
+}
+async function duelPollInvites() {
+  if (duel.busy) return; duel.busy = true; duel.lastInv = Date.now();
+  try {
+    const r = await rpc("my_invites");
+    if (r && r.length) duel.offset = Date.parse(r[0].server_now) - Date.now();
+    duel.invites = r || [];
+    duelRenderToast();
+  } catch (e) {} finally { duel.busy = false; }
+}
+function duelRenderToast() {
+  let box = $("duel-toast");
+  if (!box) { box = el("div", ""); box.id = "duel-toast"; document.body.appendChild(box); }
+  box.innerHTML = "";
+  if (duel.id) return;
+  duel.invites.slice(0, 2).forEach(inv => {
+    const card = el("div", "duel-invite");
+    card.appendChild(el("div", "duel-invite-t", "⚔️ " + inv.host_pseudo + " te défie !"));
+    card.appendChild(el("div", "duel-invite-s", inv.label + " · " + inv.q_count + " questions · 20 s chacune"));
+    const row = el("div", "duel-invite-row");
+    const ok = el("button", "btn btn-primary", "Accepter"); ok.type = "button";
+    const no = el("button", "btn btn-secondary", "Refuser"); no.type = "button";
+    ok.onclick = () => duelAccept(inv.id);
+    no.onclick = async () => { duel.invites = duel.invites.filter(x => x.id !== inv.id); duelRenderToast(); try { await rpc("respond_duel", { p_id: inv.id, p_accept: false }); } catch (e) {} };
+    row.append(ok, no); card.appendChild(row); box.appendChild(card);
+  });
+}
+async function duelAccept(id) {
+  try {
+    await rpc("respond_duel", { p_id: id, p_accept: true });
+    duel.invites = duel.invites.filter(x => x.id !== id);
+    duelOpen(id);
+  } catch (e) {
+    showToast("Invitation expirée ou annulée.");
+    duel.invites = duel.invites.filter(x => x.id !== id); duelRenderToast();
+  }
+}
+function friendOnline(f) { return f.last_seen && f.server_now && (Date.parse(f.server_now) - Date.parse(f.last_seen)) < 75000; }
+async function duelLoadFriends() {
+  duel.lastFr = Date.now();
+  try { duel.friends = await rpc("friend_list") || []; duelRenderFriends(); } catch (e) {}
+}
+function duelRenderFriends() {
+  const box = $("friends-list"); if (!box) return;
+  box.innerHTML = "";
+  const incoming = duel.friends.filter(f => f.status === "pending" && f.incoming);
+  const outgoing = duel.friends.filter(f => f.status === "pending" && !f.incoming);
+  const accepted = duel.friends.filter(f => f.status === "accepted").sort((a, b) => (friendOnline(b) - friendOnline(a)) || a.pseudo.localeCompare(b.pseudo));
+  const mkBtn = (txt, fn, cls) => { const b = el("button", "btn " + (cls || "btn-secondary"), txt); b.type = "button"; b.style.cssText = "padding:6px 11px;font-size:12px;"; b.onclick = fn; return b; };
+  incoming.forEach(f => {
+    const row = el("div", "lb-row"); row.appendChild(el("div", "", "")); row.firstChild.style.flex = "1";
+    row.firstChild.appendChild(el("b", "", f.pseudo)); row.firstChild.appendChild(el("div", "card-hint", "veut être ton ami"));
+    row.append(mkBtn("Accepter", async () => { await rpc("friend_respond", { p_id: f.id, p_accept: true }).catch(() => {}); duelLoadFriends(); }, "btn-primary"),
+               mkBtn("Refuser", async () => { await rpc("friend_respond", { p_id: f.id, p_accept: false }).catch(() => {}); duelLoadFriends(); }));
+    box.appendChild(row);
+  });
+  accepted.forEach(f => {
+    const row = el("div", "lb-row"); const on = friendOnline(f);
+    const dot = el("span", "friend-dot" + (on ? " on" : "")); dot.title = on ? "En ligne" : "Hors ligne";
+    const mid = el("div", ""); mid.style.flex = "1";
+    mid.appendChild(el("b", "", f.pseudo));
+    mid.appendChild(el("div", "card-hint", (on ? "en ligne" : "hors ligne") + " · série " + (f.streak || 0) + " j · " + (f.acquired || 0) + " acquises"));
+    row.append(dot, mid);
+    row.appendChild(mkBtn("Défier", () => duelChallenge(f.other_id, f.pseudo), "btn-primary"));
+    row.appendChild(mkBtn("✕", async () => { if (confirm("Retirer " + f.pseudo + " de tes amis ?")) { await rpc("friend_remove", { p_id: f.id }).catch(() => {}); duelLoadFriends(); } }));
+    box.appendChild(row);
+  });
+  outgoing.forEach(f => {
+    const row = el("div", "lb-row"); const mid = el("div", ""); mid.style.flex = "1";
+    mid.appendChild(el("b", "", f.pseudo)); mid.appendChild(el("div", "card-hint", "demande envoyée, en attente"));
+    row.appendChild(mid);
+    row.appendChild(mkBtn("Annuler", async () => { await rpc("friend_remove", { p_id: f.id }).catch(() => {}); duelLoadFriends(); }));
+    box.appendChild(row);
+  });
+  if (!box.children.length) box.appendChild(el("p", "card-hint", "Aucun ami pour l'instant. Ajoute quelqu'un avec son pseudo."));
+}
+async function duelAddFriend() {
+  const inp = $("friend-pseudo"), msg = $("friend-msg"); if (!inp) return;
+  const p = inp.value.trim(); if (!p) return;
+  msg.textContent = "…";
+  try {
+    const r = await rpc("friend_request", { p_pseudo: p });
+    msg.textContent = { sent: "Demande envoyée.", accepted: "Vous êtes maintenant amis !", already_friends: "Vous êtes déjà amis.", already_pending: "Demande déjà envoyée." }[r] || "OK";
+    inp.value = ""; duelLoadFriends();
+  } catch (e) {
+    const m = String(e.message || "");
+    msg.textContent = /unknown_pseudo/.test(m) ? "Aucun joueur avec ce pseudo." : /self/.test(m) ? "C'est ton propre pseudo 😄" : "Impossible pour le moment : " + m;
+  }
+}
+
+/* ---- Lancer un duel ---- */
+function duelSettings() {
+  const s = $("duel-subj"), c = $("duel-chap"), n = $("duel-n");
+  return { subj: s ? s.value : "ALL", chap: c ? c.value : "ALL", n: n ? parseInt(n.value, 10) : 10,
+    label: s && s.selectedOptions[0] ? s.selectedOptions[0].textContent : "Mélange" };
+}
+function duelFillForm() {
+  const s = $("duel-subj"); if (!s) return;
+  const keep = s.value;
+  s.innerHTML = "";
+  duelSubjectList().forEach(x => { const o = el("option", "", x.label); o.value = x.key; s.appendChild(o); });
+  if (keep) s.value = keep;
+  duelFillChapters();
+}
+function duelFillChapters() {
+  const s = $("duel-subj"), c = $("duel-chap"); if (!s || !c) return;
+  c.innerHTML = "";
+  const all = el("option", "", "Tous les chapitres"); all.value = "ALL"; c.appendChild(all);
+  duelChapters(s.value).forEach(ch => { const o = el("option", "", ch); o.value = ch; c.appendChild(o); });
+}
+function duelSetMsg(t) { duel.msg = t; const m = $("duel-msg"); if (m) m.textContent = t; }
+async function duelChallenge(userId, pseudo) {
+  if (duel.id) { showToast("Un duel est déjà en cours."); return; }
+  const st = duelSettings();
+  const { questions, keys } = duelBuildQuestions(st.subj, st.chap, st.n);
+  if (questions.length < 3) { duelSetMsg("Pas assez de cartes à réponse courte dans cette sélection. Choisis une matière plus large."); return; }
+  const label = st.label + (st.chap !== "ALL" ? " · " + st.chap : "");
+  duelSetMsg("Envoi de l'invitation à " + pseudo + "…");
+  try {
+    const id = await rpc("create_duel", { p_guest: userId, p_label: label, p_questions: questions, p_keys: keys });
+    duel.settings = st;
+    duelSetMsg("");
+    duelOpen(id);
+  } catch (e) { duelSetMsg("Impossible d'envoyer l'invitation : " + (e.message || e)); }
+}
+async function duelChallengePseudo() {
+  const inp = $("duel-pseudo"); if (!inp) return;
+  const p = inp.value.trim().toLowerCase(); if (!p) return;
+  duelSetMsg("Recherche de " + p + "…");
+  try {
+    const t = await getToken();
+    const rows = await sbFetch("/rest/v1/players?select=user_id,pseudo&pseudo=ilike." + encodeURIComponent(p) + "&limit=5", { token: t });
+    const hit = (rows || []).find(r => r.pseudo.toLowerCase() === p);
+    if (!hit) return duelSetMsg("Aucun joueur avec ce pseudo.");
+    if (hit.user_id === loadSession().uid) return duelSetMsg("C'est ton propre pseudo 😄");
+    await duelChallenge(hit.user_id, hit.pseudo);
+  } catch (e) { duelSetMsg("Erreur : " + (e.message || e)); }
+}
+
+/* ---- Écran de duel ---- */
+function duelOpen(id) {
+  duel.id = id; duel.state = null; duel.viewKey = ""; duel.revealFor = -1; duel.pending = null; duel.pendingQ = -1; duel.lastGet = 0;
+  try { sessionStorage.setItem(DUEL_ACTIVE_KEY, id); } catch (e) {}
+  if (!duel.overlay) {
+    duel.overlay = el("div", "duel-back");
+    document.body.appendChild(duel.overlay);
+    duel.overlay.addEventListener("click", duelOnClick);
+  }
+  document.body.style.overflow = "hidden";
+  duelRenderToast();
+  duelRender();
+  duelPollDuel();
+  if (!duel.uiTimer) duel.uiTimer = setInterval(duelUiTick, 100);
+}
+function duelClose() {
+  duel.id = null; duel.state = null;
+  try { sessionStorage.removeItem(DUEL_ACTIVE_KEY); } catch (e) {}
+  if (duel.overlay) { duel.overlay.remove(); duel.overlay = null; }
+  if (duel.uiTimer) { clearInterval(duel.uiTimer); duel.uiTimer = null; }
+  document.body.style.overflow = "";
+  duel.lastInv = 0;
+}
+async function duelPollDuel() {
+  if (!duel.id || duel.busy) return;
+  duel.busy = true; duel.lastGet = Date.now();
+  try {
+    const r = await rpc("get_duel", { p_id: duel.id });
+    if (!duel.id) return;
+    if (!r) { duelClose(); return; }
+    duel.offset = Date.parse(r.now) - Date.now();
+    duel.state = r;
+    if (r.status === "playing" && r.resolved && duel.revealFor !== r.current) { duel.revealFor = r.current; duel.revealAt = Date.now(); }
+    duelRender();
+  } catch (e) {} finally { duel.busy = false; }
+}
+function duelOnClick(ev) {
+  const b = ev.target.closest("button"); if (!b) return;
+  const st = duel.state;
+  if (b.dataset.opt !== undefined) return duelAnswer(parseInt(b.dataset.opt, 10));
+  if (b.dataset.act === "cancel") { rpc("cancel_duel", { p_id: duel.id }).catch(() => {}); return duelClose(); }
+  if (b.dataset.act === "close") return duelClose();
+  if (b.dataset.act === "quit") { if (confirm("Quitter le duel ? Ton adversaire pourra le terminer.")) duelClose(); return; }
+  if (b.dataset.act === "rematch" && st && st.opp_id) { const oid = st.opp_id, op = st.opp; duelClose(); return duelChallenge(oid, op); }
+}
+async function duelAnswer(i) {
+  const st = duel.state; if (!st || st.status !== "playing") return;
+  const q = st.current; const mine = st.answers[q] && st.answers[q].mine;
+  if (mine || duel.pendingQ === q || st.resolved) return;
+  if (duelNow() < Date.parse(st.q_start) || duelNow() > Date.parse(st.q_start) + DUEL_Q_MS + 500) return;
+  duel.pending = i; duel.pendingQ = q; duel.viewKey = ""; duelRender();
+  try { await rpc("answer_duel", { p_id: duel.id, p_q: q, p_choice: i }); }
+  catch (e) { duel.pending = null; duel.pendingQ = -1; }
+  duel.lastGet = 0; duelPollDuel();
+}
+function duelUiTick() {
+  const st = duel.state; if (!st || !duel.overlay) return;
+  if (st.status !== "playing") return;
+  const now = duelNow(), qs = Date.parse(st.q_start);
+  const bar = $("duel-bar"), sec = $("duel-sec");
+  if (now < qs) { if (sec) sec.textContent = Math.ceil((qs - now) / 1000) + " s"; }
+  else {
+    const left = Math.max(0, DUEL_Q_MS - (now - qs));
+    if (bar) bar.style.width = (left / DUEL_Q_MS * 100) + "%";
+    if (sec) sec.textContent = Math.ceil(left / 1000) + " s";
+    if (left <= 0 && !st.resolved && Date.now() - duel.lastGet > 600) duelPollDuel();
+  }
+  if (st.resolved && duel.revealFor === st.current && Date.now() - duel.revealAt >= 3200 && Date.now() - duel.lastAdv >= 1000) {
+    duel.lastAdv = Date.now();
+    rpc("advance_duel", { p_id: duel.id, p_expected: st.current }).then(() => { duel.lastGet = 0; duelPollDuel(); }).catch(() => {});
+  }
+}
+function duelRender() {
+  const ov = duel.overlay; if (!ov) return;
+  const st = duel.state;
+  const card = el("div", "duel-card");
+  const head = (txt) => { const h = el("div", "duel-head"); h.appendChild(el("span", "", txt)); return h; };
+  let key = "none", buildBody = null;
+  if (!st) { key = "load"; buildBody = () => { card.appendChild(el("p", "duel-center", "Connexion au duel…")); }; }
+  else if (st.status === "invited") {
+    key = "invited";
+    buildBody = () => {
+      card.appendChild(el("h2", "", "En attente de " + st.opp + "…"));
+      card.appendChild(el("p", "duel-center", st.label + " · " + st.q_count + " questions"));
+      card.appendChild(el("p", "card-hint", "L'invitation reste valable 2 minutes. " + st.opp + " doit avoir le site ouvert."));
+      const b = el("button", "btn btn-secondary", "Annuler"); b.type = "button"; b.dataset.act = "cancel"; card.appendChild(b);
+    };
+  } else if (st.status === "declined" || st.status === "cancelled") {
+    key = st.status;
+    buildBody = () => {
+      card.appendChild(el("h2", "", st.status === "declined" ? st.opp + " a refusé le duel." : "Invitation expirée ou annulée."));
+      const b = el("button", "btn btn-primary", "Fermer"); b.type = "button"; b.dataset.act = "close"; card.appendChild(b);
+    };
+  } else if (st.status === "playing") {
+    const q = st.current, qd = st.questions[q], mine = st.answers[q] && st.answers[q].mine;
+    const opp = st.answers[q] && st.answers[q].opp, keyI = st.keys[q];
+    const myChoice = mine ? mine.choice : (duel.pendingQ === q ? duel.pending : null);
+    const started = duelNow() >= Date.parse(st.q_start);
+    const phase = !started ? "wait" : st.resolved ? "reveal" : "ask";
+    key = ["p", q, phase, myChoice, keyI, opp ? opp.choice : "-"].join("|");
+    buildBody = () => {
+      const h = el("div", "duel-head");
+      h.appendChild(el("span", "duel-score", st.me + " " + st.score_me));
+      h.appendChild(el("span", "duel-q", "Question " + (q + 1) + " / " + st.q_count));
+      h.appendChild(el("span", "duel-score", st.score_opp + " " + st.opp));
+      card.appendChild(h);
+      const tb = el("div", "duel-bar-wrap"); const bar = el("div", "duel-bar"); bar.id = "duel-bar"; tb.appendChild(bar); card.appendChild(tb);
+      const sec = el("div", "duel-sec"); sec.id = "duel-sec"; card.appendChild(sec);
+      if (phase === "wait") { card.appendChild(el("p", "duel-center", q === 0 ? "Prépare-toi…" : "Question suivante…")); return; }
+      if (qd.tag) card.appendChild(el("div", "duel-tag", qd.tag));
+      card.appendChild(el("div", "duel-qtext", qd.q));
+      const list = el("div", "duel-opts");
+      qd.opts.forEach((t, i) => {
+        const b = el("button", "duel-opt", ""); b.type = "button"; b.dataset.opt = i;
+        b.appendChild(el("span", "duel-opt-t", t));
+        const known = keyI !== null && keyI !== undefined;
+        if (myChoice === i) b.classList.add("sel");
+        if (known && i === keyI) b.classList.add("ok");
+        if (known && myChoice === i && i !== keyI) b.classList.add("bad");
+        if (opp && opp.choice === i) b.appendChild(el("span", "duel-opp", "👤 " + st.opp));
+        if (phase !== "ask" || myChoice !== null) b.disabled = true;
+        list.appendChild(b);
+      });
+      card.appendChild(list);
+      if (phase === "ask" && myChoice !== null) card.appendChild(el("p", "duel-center card-hint", "Réponse envoyée, en attente de " + st.opp + "…"));
+      if (phase === "reveal") {
+        const gain = mine ? mine.points : 0;
+        card.appendChild(el("p", "duel-center", (myChoice === null ? "Temps écoulé ! " : gain > 0 ? "Bien joué ! " : "Raté. ") + "+" + gain + " pts" + (opp ? " · " + st.opp + " : +" + opp.points : (" · " + st.opp + " n'a pas répondu"))));
+      }
+      const q2 = el("button", "duel-quit", "Quitter"); q2.type = "button"; q2.dataset.act = "quit"; card.appendChild(q2);
+    };
+  } else if (st.status === "finished") {
+    key = "fin";
+    buildBody = () => {
+      const win = st.score_me > st.score_opp, tie = st.score_me === st.score_opp;
+      card.appendChild(el("div", "intro-emoji", win ? "🏆" : tie ? "🤝" : "💪"));
+      card.appendChild(el("h2", "", win ? "Victoire !" : tie ? "Égalité" : "Défaite…"));
+      card.appendChild(el("p", "duel-center duel-final", st.me + " " + st.score_me + "  —  " + st.score_opp + " " + st.opp));
+      const rec = el("div", "duel-recap");
+      st.answers.forEach((a, i) => {
+        const r = el("div", "duel-rrow");
+        const mk = (x) => !x ? "·" : (st.keys[i] === x.choice ? "✔" : "✘");
+        r.appendChild(el("span", "", (i + 1) + "."));
+        r.appendChild(el("span", "", "Toi " + mk(a.mine)));
+        r.appendChild(el("span", "", st.opp + " " + mk(a.opp)));
+        rec.appendChild(r);
+      });
+      card.appendChild(rec);
+      const missed = st.answers.map((a, i) => ({ a, i })).filter(x => !x.a.mine || st.keys[x.i] !== x.a.mine.choice);
+      if (missed.length) {
+        card.appendChild(el("h3", "", "À revoir"));
+        missed.forEach(({ i }) => {
+          const b = el("div", "duel-review");
+          b.appendChild(el("div", "duel-review-q", st.questions[i].q));
+          b.appendChild(el("div", "duel-review-a", st.questions[i].opts[st.keys[i]]));
+          card.appendChild(b);
+        });
+      }
+      const row = el("div", "intro-row");
+      const rm = el("button", "btn btn-secondary", "Revanche"); rm.type = "button"; rm.dataset.act = "rematch";
+      const cl = el("button", "btn btn-primary", "Fermer"); cl.type = "button"; cl.dataset.act = "close";
+      row.append(rm, cl); card.appendChild(row);
+    };
+  }
+  if (key === duel.viewKey) return;
+  duel.viewKey = key;
+  buildBody(); ov.innerHTML = ""; ov.appendChild(card);
+  renderMathInEl(card);
+  duelUiTick();
+}
+
+/* ---- Démarrage / arrêt ---- */
+function duelStart() {
+  if (duel.timer || !loadSession()) return;
+  duelFillForm();
+  duel.timer = setInterval(duelTick, 1000);
+  if (!duel.visBound) { duel.visBound = true; document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && loadSession()) { duel.lastHb = 0; duel.lastInv = 0; } }); }
+  let saved = null; try { saved = sessionStorage.getItem(DUEL_ACTIVE_KEY); } catch (e) {}
+  if (saved) duelOpen(saved);
+  duelTick();
+}
+function duelStop() {
+  if (duel.timer) { clearInterval(duel.timer); duel.timer = null; }
+  duel.invites = []; duel.friends = [];
+  if (duel.overlay) duelClose();
+  const t = $("duel-toast"); if (t) t.innerHTML = "";
+}
+function duelTick() {
+  if (!loadSession()) return duelStop();
+  const now = Date.now();
+  if (document.visibilityState !== "visible" && !duel.id) return;
+  if (now - duel.lastHb > 30000) { duel.lastHb = now; duelHeartbeat(); }
+  if (duel.id) { const st = duel.state; const gap = st && st.status === "playing" ? 900 : 1800; if (now - duel.lastGet >= gap) duelPollDuel(); }
+  else if (now - duel.lastInv > 5000) duelPollInvites();
+  if (currentView === "leaderboard" && now - duel.lastFr > 15000) duelLoadFriends();
+}
+$("duel-subj")?.addEventListener("change", duelFillChapters);
+$("duel-go")?.addEventListener("click", duelChallengePseudo);
+$("friend-add")?.addEventListener("click", duelAddFriend);
+$("friend-pseudo")?.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); duelAddFriend(); } });
+$("duel-pseudo")?.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); duelChallengePseudo(); } });
 
 requestPersistence();
 initAccount();
