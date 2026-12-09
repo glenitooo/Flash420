@@ -77,3 +77,10 @@ VERSION 14
   (quantificateur, inégalité, symbole, mot échangé...), pour que les choix aient un rapport avec la question.
 - Duels : correction de l'affichage (balises <br> et <b> qui s'affichaient en clair).
 - Crédits : ajout de Simon.
+
+VERSION 15
+- Duels : seules les cartes courtes (réponse <= 130 caractères, 2 lignes max) sont utilisées, pour que les choix restent lisibles
+  et que les petites différences (∀/∃, et/ou, majorant/minorant...) se voient.
+- Nouvelle carte "Stats de duels" (page Classement) : victoires / défaites / égalités, % de victoires, points,
+  classement entre amis et face-à-face contre chaque adversaire.
+  IMPORTANT : coller dans Supabase le bloc SQL "duel_stats" (fin de supabase_duels.sql).

@@ -268,3 +268,58 @@ begin
     execute format('grant execute on function public.%s to authenticated', fn);
   end loop;
 end $$;
+
+-- ============ STATS DE DUELS (v15) ============
+create or replace function public.duel_stats()
+returns jsonb language plpgsql security definer set search_path = '' stable as $$
+declare me uuid := auth.uid(); res jsonb;
+begin
+  if me is null then raise exception 'not_authenticated'; end if;
+  with fin as (
+    select d.id, d.host, d.guest,
+           coalesce((select sum(a.points) from public.duel_answers a where a.duel_id = d.id and a.user_id = d.host), 0) as hs,
+           coalesce((select sum(a.points) from public.duel_answers a where a.duel_id = d.id and a.user_id = d.guest), 0) as gs
+    from public.duels d where d.status = 'finished'
+  ),
+  per as (
+    select id, host as u, guest as o, hs as s, gs as os from fin
+    union all
+    select id, guest as u, host as o, gs as s, hs as os from fin
+  ),
+  scope as (
+    select me as u
+    union
+    select case when f.requester = me then f.addressee else f.requester end
+    from public.friendships f where f.status = 'accepted' and me in (f.requester, f.addressee)
+  ),
+  board as (
+    select sc.u, p.pseudo,
+           count(per.id) as played,
+           count(per.id) filter (where per.s > per.os) as wins,
+           count(per.id) filter (where per.s < per.os) as losses,
+           count(per.id) filter (where per.s = per.os) as draws,
+           coalesce(sum(per.s), 0) as points
+    from scope sc
+    join public.players p on p.user_id = sc.u
+    left join per on per.u = sc.u
+    group by sc.u, p.pseudo
+  ),
+  h2h as (
+    select p.pseudo,
+           count(*) filter (where per.s > per.os) as wins,
+           count(*) filter (where per.s < per.os) as losses,
+           count(*) filter (where per.s = per.os) as draws
+    from per join public.players p on p.user_id = per.o
+    where per.u = me
+    group by p.pseudo
+  )
+  select jsonb_build_object(
+    'board', coalesce((select jsonb_agg(jsonb_build_object('pseudo', b.pseudo, 'played', b.played, 'wins', b.wins,
+              'losses', b.losses, 'draws', b.draws, 'points', b.points, 'is_me', b.u = me)) from board b), '[]'::jsonb),
+    'h2h', coalesce((select jsonb_agg(jsonb_build_object('pseudo', h.pseudo, 'wins', h.wins, 'losses', h.losses, 'draws', h.draws)
+              order by h.wins + h.losses + h.draws desc, h.pseudo) from h2h h), '[]'::jsonb)
+  ) into res;
+  return res;
+end $$;
+revoke all on function public.duel_stats() from public, anon;
+grant execute on function public.duel_stats() to authenticated;

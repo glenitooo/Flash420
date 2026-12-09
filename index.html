@@ -1065,6 +1065,18 @@
   .duel-opp { display: block; margin-top: 4px; font-size: 11.5px; color: var(--text-muted); }
   .duel-center { text-align: center; margin: 10px 0; font-size: 14.5px; }
   .duel-final { font-size: 19px; font-weight: 800; }
+  .ds-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 4px; }
+  .ds-tile { background: var(--surface-2); border-radius: 12px; padding: 8px 4px; text-align: center; }
+  .ds-tile b { display: block; font-size: 20px; line-height: 1.2; }
+  .ds-tile span { font-size: 11px; color: var(--text-muted); }
+  .ds-tile.w b { color: #2fbf71; } .ds-tile.l b { color: #d14b4b; }
+  .ds-row { display: grid; grid-template-columns: 24px 1fr auto; gap: 8px; align-items: center; padding: 7px 4px; border-bottom: 1px solid var(--border); font-size: 13.5px; }
+  .ds-row:last-child { border-bottom: 0; }
+  .ds-row.me { background: var(--surface-2); border-radius: 10px; font-weight: 700; }
+  .ds-rank { text-align: center; color: var(--text-muted); font-weight: 700; }
+  .ds-rec { font-size: 12.5px; color: var(--text-muted); white-space: nowrap; }
+  .ds-rec .w { color: #2fbf71; font-weight: 700; } .ds-rec .l { color: #d14b4b; font-weight: 700; }
+  .ds-h { margin: 12px 0 4px; font-size: 12.5px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: .04em; }
   .duel-quit { display: block; margin: 12px auto 0; background: none; border: 0; color: var(--text-muted); font: inherit; font-size: 12.5px; cursor: pointer; padding: 6px; }
   .duel-recap { display: flex; flex-direction: column; gap: 3px; font-size: 13px; background: var(--surface-2); border-radius: 12px; padding: 8px 10px; }
   .duel-rrow { display: grid; grid-template-columns: 28px 1fr 1fr; gap: 8px; }
@@ -1982,6 +1994,10 @@
         </div>
         <p class="card-hint" id="friend-msg" style="margin:6px 0 4px; min-height:1em;"></p>
         <div id="friends-list"></div>
+      </div>
+      <div class="box-card" id="duel-stats-card">
+        <h3 style="margin:0 0 8px;">📊 Stats de duels</h3>
+        <div id="duel-stats"></div>
       </div>
       <div class="box-card">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
@@ -5846,7 +5862,7 @@ const DUEL_SUBJECTS = [
   ["maths", "Maths — cours"], ["maths_colle8", "Maths — Colle 8"], ["maths_colle10", "Maths — Colle 10"],
   ["maths_colle11", "Maths — Colle 11"], ["physique", "Physique"], ["chimie", "Chimie"], ["si", "SI"]
 ];
-const DUEL_MAX_ANSWER_LEN = 300;
+const DUEL_MAX_ANSWER_LEN = 130, DUEL_MAX_Q_LEN = 170;
 function duelClean(s) { return String(s).replace(/<br\s*\/?>/gi, "\n").replace(/<\/?[a-z][^>]*>/gi, "").replace(/&nbsp;/g, " ").trim(); }
 function duelFam(subj) { return String(subj).indexOf("maths") === 0 ? "maths" : subj; }
 function duelRecords() {
@@ -5856,7 +5872,7 @@ function duelRecords() {
     const subj = c.subject || "maths";
     if (!known.has(subj) || !c.recto || !c.verso) return;
     const qq = duelClean(c.recto), aa = duelClean(c.verso);
-    if (aa.length > DUEL_MAX_ANSWER_LEN) return;
+    if (aa.length > DUEL_MAX_ANSWER_LEN || aa.split("\n").length > 2 || qq.length > DUEL_MAX_Q_LEN) return;
     out.push({ q: qq, a: aa, subj, fam: duelFam(subj), chap: c.chapter || "" });
   });
   ANGLAIS_COLLE5_CARDS.forEach(c => {
@@ -6023,6 +6039,7 @@ function friendOnline(f) { return f.last_seen && f.server_now && (Date.parse(f.s
 async function duelLoadFriends() {
   duel.lastFr = Date.now();
   try { duel.friends = await rpc("friend_list") || []; duelRenderFriends(); } catch (e) {}
+  if (!duel.stats || Date.now() - (duel.lastStats || 0) > 60000) duelLoadStats();
 }
 function duelRenderFriends() {
   const box = $("friends-list"); if (!box) return;
@@ -6074,6 +6091,53 @@ function duelRenderFriends() {
     e.appendChild(el("div", "", "Pas encore d'ami."));
     e.appendChild(el("div", "card-hint", "Tape le pseudo exact d'un camarade ci-dessus. Dès qu'il accepte, tu pourras le défier en un clic."));
     box.appendChild(e);
+  }
+}
+
+/* ---- Stats de duels : bilan, classement entre amis, face-à-face ---- */
+duel.stats = null;
+async function duelLoadStats() {
+  duel.lastStats = Date.now();
+  try { duel.stats = await rpc("duel_stats"); duel.statsErr = false; } catch (e) { duel.stats = null; duel.statsErr = true; }
+  duelRenderStats();
+}
+function duelRenderStats() {
+  const box = $("duel-stats"); if (!box) return;
+  box.innerHTML = "";
+  const s = duel.stats;
+  if (!s) { box.appendChild(el("p", "card-hint", duel.statsErr ? "Stats indisponibles pour le moment." : "Chargement…")); return; }
+  const me = (s.board || []).find(x => x.is_me) || { played: 0, wins: 0, losses: 0, draws: 0, points: 0 };
+  if (!me.played && !(s.h2h || []).length) {
+    box.appendChild(el("p", "card-hint", "Pas encore de duel terminé. Lance un défi pour remplir tes stats !")); return;
+  }
+  const tiles = el("div", "ds-tiles");
+  const tile = (v, l, c) => { const d = el("div", "ds-tile " + (c || "")); d.appendChild(el("b", "", String(v))); d.appendChild(el("span", "", l)); tiles.appendChild(d); };
+  tile(me.wins, "victoires", "w"); tile(me.losses, "défaites", "l"); tile(me.draws, "égalités");
+  tile(me.played ? Math.round(100 * me.wins / me.played) + " %" : "–", "de victoires");
+  box.appendChild(tiles);
+  box.appendChild(el("p", "card-hint", me.played + " duel" + (me.played > 1 ? "s" : "") + " · " + me.points + " points marqués au total"));
+  const rec = (x) => { const sp = el("span", "ds-rec"); const w = el("span", "w", x.wins + "V"), l = el("span", "l", x.losses + "D"); sp.append(w, document.createTextNode(" · "), l);
+    if (x.draws) sp.appendChild(document.createTextNode(" · " + x.draws + "N")); return sp; };
+  const board = (s.board || []).slice().sort((a, b) => (b.wins - a.wins) || ((a.played ? a.wins / a.played : 0) < (b.played ? b.wins / b.played : 0) ? 1 : -1) || a.pseudo.localeCompare(b.pseudo));
+  if (board.length > 1) {
+    box.appendChild(el("div", "ds-h", "Classement entre amis"));
+    board.forEach((x, i) => {
+      const r = el("div", "ds-row" + (x.is_me ? " me" : ""));
+      r.appendChild(el("span", "ds-rank", i === 0 && x.wins > 0 ? "🥇" : i === 1 && x.wins > 0 ? "🥈" : i === 2 && x.wins > 0 ? "🥉" : String(i + 1)));
+      r.appendChild(el("span", "", x.pseudo + (x.is_me ? " (toi)" : "")));
+      r.appendChild(rec(x));
+      box.appendChild(r);
+    });
+  }
+  if ((s.h2h || []).length) {
+    box.appendChild(el("div", "ds-h", "Face-à-face"));
+    s.h2h.forEach(x => {
+      const r = el("div", "ds-row");
+      r.appendChild(el("span", "ds-rank", x.wins > x.losses ? "✅" : x.wins < x.losses ? "❌" : "➖"));
+      r.appendChild(el("span", "", "contre " + x.pseudo));
+      r.appendChild(rec(x));
+      box.appendChild(r);
+    });
   }
 }
 async function duelAddFriend() {
@@ -6276,6 +6340,7 @@ function duelRender() {
       const win = st.score_me > st.score_opp, tie = st.score_me === st.score_opp;
       card.appendChild(el("div", "intro-emoji", win ? "🏆" : tie ? "🤝" : "💪"));
       card.appendChild(el("h2", "", win ? "Victoire !" : tie ? "Égalité" : "Défaite…"));
+      if (duel.statsFor !== st.id) { duel.statsFor = st.id; duelLoadStats(); }
       card.appendChild(el("p", "duel-center duel-final", st.me + " " + st.score_me + "  —  " + st.score_opp + " " + st.opp));
       const rec = el("div", "duel-recap");
       st.answers.forEach((a, i) => {
