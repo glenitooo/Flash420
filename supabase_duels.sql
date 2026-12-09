@@ -185,7 +185,7 @@ begin
     for i in 0 .. d.q_count - 1 loop
       select * into ans_me from public.duel_answers where duel_id = d.id and q = i and user_id = me;
       select * into ans_op from public.duel_answers where duel_id = d.id and q = i and user_id = opp;
-      timed_out := d.q_start is not null and now() >= d.q_start + interval '20 seconds';
+      timed_out := d.q_start is not null and now() >= d.q_start + interval '30 seconds';
       if d.status = 'finished' or i < d.current then
         seen := true;
       elsif i = d.current then
@@ -228,14 +228,14 @@ declare me uuid := auth.uid(); d public.duels; elapsed_ms int; ok boolean; nopts
 begin
   select * into d from public.duels where id = p_id and me in (host, guest);
   if not found or d.status <> 'playing' or d.current <> p_q then return; end if;
-  if now() < d.q_start or now() > d.q_start + interval '21 seconds' then return; end if;
+  if now() < d.q_start or now() > d.q_start + interval '31 seconds' then return; end if;
   nopts := jsonb_array_length(d.questions -> p_q -> 'opts');
   if p_choice < 0 or p_choice >= nopts then return; end if;
-  elapsed_ms := least(20000, greatest(0, floor(extract(epoch from (now() - d.q_start)) * 1000)::int));
+  elapsed_ms := least(30000, greatest(0, floor(extract(epoch from (now() - d.q_start)) * 1000)::int));
   ok := (d.keys[p_q + 1] = p_choice);
   insert into public.duel_answers (duel_id, q, user_id, choice, ms, points)
     values (p_id, p_q, me, p_choice, elapsed_ms,
-            case when ok then 100 + round(100 * (1 - elapsed_ms / 20000.0))::int else 0 end)
+            case when ok then 100 + round(100 * (1 - elapsed_ms / 30000.0))::int else 0 end)
     on conflict do nothing;
 end $$;
 
@@ -246,7 +246,7 @@ begin
   select * into d from public.duels where id = p_id and me in (host, guest) for update;
   if not found or d.status <> 'playing' or d.current <> p_expected then return; end if;
   select count(*) into nans from public.duel_answers where duel_id = p_id and q = d.current;
-  if now() >= d.q_start + interval '20 seconds' or nans >= 2 then
+  if now() >= d.q_start + interval '30 seconds' or nans >= 2 then
     if d.current + 1 >= d.q_count then
       update public.duels set status = 'finished', finished_at = now() where id = p_id;
     else

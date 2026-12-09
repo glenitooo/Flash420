@@ -1956,7 +1956,7 @@
       </div>
       <div class="box-card" id="duel-card">
         <h3 style="margin:0 0 4px;">⚔️ Duel 1v1</h3>
-        <p class="card-hint" style="margin:0 0 12px;">Mêmes questions pour vous deux, 4 propositions proches, 20 secondes par question. Plus tu réponds vite, plus tu marques.</p>
+        <p class="card-hint" style="margin:0 0 12px;">Mêmes questions pour vous deux, 4 propositions proches, 30 secondes par question. Plus tu réponds vite, plus tu marques.</p>
         <div class="duel-form">
           <label>Matière<select id="duel-subj"></select></label>
           <label>Chapitre<select id="duel-chap"></select></label>
@@ -2002,7 +2002,7 @@
 </main>
 
 <footer class="credits">
-  Flash420 • Conçu pour la MPSI • Crédits : <strong>Glen, Colin, Camille, Raphael, chambre 420</strong><br><span style="font-size:11.5px; opacity:.8;">Statistiques de visite anonymes (GoatCounter, sans cookie). Ta progression reste sur ton appareil.</span>
+  Flash420 • Conçu pour la MPSI • Crédits : <strong>Glen, Colin, Camille, Raphael, Simon, chambre 420</strong><br><span style="font-size:11.5px; opacity:.8;">Statistiques de visite anonymes (GoatCounter, sans cookie). Ta progression reste sur ton appareil.</span>
 </footer>
 
 <!-- Barre du bas globale : Accueil, Flashcards, Import/Export -->
@@ -5828,7 +5828,7 @@ function maybeShowIntro() { if (!introSeen()) setTimeout(() => showIntro(false),
 $("btn-replay-intro")?.addEventListener("click", () => showIntro(true));
 
 /* ====== v11 : amis + duels 1v1 ====== */
-const DUEL_Q_MS = 20000;
+const DUEL_Q_MS = 30000;
 const DUEL_ACTIVE_KEY = "flash420_duel_active";
 const duel = { id: null, state: null, offset: 0, busy: false, invites: [], friends: [], timer: null, uiTimer: null,
   lastInv: 0, lastHb: 0, lastFr: 0, lastGet: 0, lastAdv: 0, revealFor: -1, revealAt: 0, pending: null, pendingQ: -1,
@@ -5846,7 +5846,8 @@ const DUEL_SUBJECTS = [
   ["maths", "Maths — cours"], ["maths_colle8", "Maths — Colle 8"], ["maths_colle10", "Maths — Colle 10"],
   ["maths_colle11", "Maths — Colle 11"], ["physique", "Physique"], ["chimie", "Chimie"], ["si", "SI"]
 ];
-const DUEL_MAX_ANSWER_LEN = 200;
+const DUEL_MAX_ANSWER_LEN = 300;
+function duelClean(s) { return String(s).replace(/<br\s*\/?>/gi, "\n").replace(/<\/?[a-z][^>]*>/gi, "").replace(/&nbsp;/g, " ").trim(); }
 function duelFam(subj) { return String(subj).indexOf("maths") === 0 ? "maths" : subj; }
 function duelRecords() {
   const known = new Set(DUEL_SUBJECTS.map(x => x[0]));
@@ -5854,8 +5855,9 @@ function duelRecords() {
   allCards.forEach(c => {
     const subj = c.subject || "maths";
     if (!known.has(subj) || !c.recto || !c.verso) return;
-    if (String(c.verso).length > DUEL_MAX_ANSWER_LEN) return;
-    out.push({ q: String(c.recto), a: String(c.verso), subj, fam: duelFam(subj), chap: c.chapter || "" });
+    const qq = duelClean(c.recto), aa = duelClean(c.verso);
+    if (aa.length > DUEL_MAX_ANSWER_LEN) return;
+    out.push({ q: qq, a: aa, subj, fam: duelFam(subj), chap: c.chapter || "" });
   });
   ANGLAIS_COLLE5_CARDS.forEach(c => {
     if (!c.en || !c.fr) return;
@@ -5889,6 +5891,47 @@ function duelJaccard(A, B) {
   let i = 0; A.forEach(x => { if (B.has(x)) i++; });
   return i / (A.size + B.size - i);
 }
+
+/* ---- Variantes « subtiles » de la bonne réponse (un symbole, un quantificateur, un mot échangé) ---- */
+const DUEL_SWAPS = [
+  ["\\forall", "\\exists"], ["\\leq", "\\geq"], ["\\le ", "\\ge "], ["\\Rightarrow", "\\Leftrightarrow"], ["\\Rightarrow", "\\Leftarrow"],
+  ["\\cap", "\\cup"], ["\\subset", "\\supset"], ["\\in ", "\\notin "], ["\\neq", "="], ["\\sum", "\\prod"],
+  ["\\sin", "\\cos"], ["\\mathrm{ch}", "\\mathrm{sh}"], ["\\cosh", "\\sinh"], ["\\arctan", "\\arcsin"], ["\\max(", "\\min("], ["\\sup(", "\\inf("],
+  ["\\mathbb{N}^*", "\\mathbb{N}"], ["\\mathbb{K}^*", "\\mathbb{K}"], ["\\mathbb{R}", "\\mathbb{C}"], ["\\mathbb{Z}", "\\mathbb{N}"],
+  ["_{ij}", "_{ji}"], ["_{ik}", "_{ki}"], ["_{jk}", "_{kj}"],
+  ["supérieur", "inférieur"], ["majorant", "minorant"], ["majorée", "minorée"], ["plus petit", "plus grand"], ["sup ", "inf "],
+  ["maximum", "minimum"], ["croissante", "décroissante"], ["injective", "surjective"],
+  ["toujours", "parfois"], ["non nul", "nul"],
+  ["diagonale", "triangulaire"], ["colonne", "ligne"], ["commutent", "ne commutent pas"],
+  [" et ", " ou "], [" ou ", " et "], ["réelle", "complexe"], ["dérivable", "continue"]
+];
+function duelSwapOnce(s, a, b, all) {
+  const out = [];
+  let i = s.indexOf(a);
+  if (i < 0) { i = s.indexOf(b); if (i < 0) return out; [a, b] = [b, a]; }
+  out.push(s.slice(0, i) + b + s.slice(i + a.length));
+  if (all && s.split(a).length > 2) out.push(s.split(a).join(b));
+  return out;
+}
+function duelMutations(a) {
+  const res = new Set();
+  DUEL_SWAPS.forEach(([x, y]) => {
+    if (a.indexOf(x) >= 0) duelSwapOnce(a, x, y, true).forEach(m => res.add(m));
+    if (a.indexOf(y) >= 0 && x !== "\\neq" && x.indexOf(y) < 0) duelSwapOnce(a, y, x, true).forEach(m => res.add(m));
+  });
+  // produits inversés : X^{-1}Y^{-1} <-> Y^{-1}X^{-1}, X^TY^T <-> Y^TX^T
+  const rp = /([A-Z])\^\{?(-1|T)\}?\s*([A-Z])\^\{?\2\}?/;
+  const m = a.match(rp);
+  if (m) res.add(a.replace(m[0], m[0].replace(rp, (z, X, e, Y) => Y + "^{" + e + "}" + X + "^{" + e + "}")));
+  // fractions inversées
+  const fr = a.match(/\\frac\{([^{}]+)\}\{([^{}]+)\}/);
+  if (fr && fr[1] !== fr[2]) res.add(a.replace(fr[0], "\\frac{" + fr[2] + "}{" + fr[1] + "}"));
+  // signe + / - dans une formule
+  const sg = a.match(/([\w}\)])\s*([+-])\s*([\\\w\(])/);
+  if (sg && a.indexOf("$") >= 0) res.add(a.replace(sg[0], sg[1] + (sg[2] === "+" ? "-" : "+") + sg[3]));
+  res.delete(a);
+  return Array.from(res).filter(x => x.length > 0);
+}
 function duelShuffle(a) { const r = a.slice(); for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; }
 function duelBuildQuestions(subjKey, chap, n) {
   const all = duelRecords();
@@ -5916,9 +5959,16 @@ function duelBuildQuestions(subjKey, chap, n) {
       if (picked.some(p => p._n === c.o._n || duelJaccard(p._t, c.o._t) > 0.85)) continue;
       picked.push(c.o);
     }
-    const d = duelShuffle(picked).slice(0, 3);
-    if (d.length < 1) continue;
-    const opts = duelShuffle([{ t: r.a, ok: true }].concat(d.map(x => ({ t: x.a, ok: false }))));
+    // 1) variantes subtiles de la vraie réponse (même sujet que la question) ; 2) à défaut, cartes voisines du même chapitre
+    const muts = []; const seenM = new Set([r._n]);
+    duelShuffle(duelMutations(r.a)).forEach(x => { const k = duelNorm(x); if (!seenM.has(k)) { seenM.add(k); muts.push(x); } });
+    const dTexts = muts.slice(0, 3);
+    if (dTexts.length < 3) {
+      const near = picked.filter(p => p.chap === r.chap).concat(picked.filter(p => p.chap !== r.chap));
+      for (const p of near) { if (dTexts.length >= 3) break; if (!seenM.has(p._n)) { seenM.add(p._n); dTexts.push(p.a); } }
+    }
+    if (dTexts.length < 1) continue;
+    const opts = duelShuffle([{ t: r.a, ok: true }].concat(dTexts.map(x => ({ t: x, ok: false }))));
     questions.push({ q: r.q, opts: opts.map(x => x.t), tag: r.chap || "" });
     keys.push(opts.findIndex(x => x.ok));
   }
@@ -5950,7 +6000,7 @@ function duelRenderToast() {
   duel.invites.slice(0, 2).forEach(inv => {
     const card = el("div", "duel-invite");
     card.appendChild(el("div", "duel-invite-t", "⚔️ " + inv.host_pseudo + " te défie !"));
-    card.appendChild(el("div", "duel-invite-s", inv.label + " · " + inv.q_count + " questions · 20 s chacune"));
+    card.appendChild(el("div", "duel-invite-s", inv.label + " · " + inv.q_count + " questions · 30 s chacune"));
     const row = el("div", "duel-invite-row");
     const ok = el("button", "btn btn-primary", "Accepter"); ok.type = "button";
     const no = el("button", "btn btn-secondary", "Refuser"); no.type = "button";

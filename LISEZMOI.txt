@@ -69,3 +69,11 @@ VERSION 13
 - 39 nouvelles cartes de maths issues de tes fiches manuscrites :
   chapitres "Nombres réels" (6), "Matrices" (26), "Systèmes linéaires" (7).
 - Les utilisateurs existants les reçoivent automatiquement (aucune carte existante n'est modifiée).
+
+VERSION 14
+- Duels : 30 secondes par question (au lieu de 20). IMPORTANT : recoller le fichier supabase_duels.sql
+  dans Supabase (SQL Editor -> Run), car le chronomètre est aussi vérifié côté serveur.
+- Duels : les mauvaises réponses sont maintenant de petites variantes de la bonne réponse
+  (quantificateur, inégalité, symbole, mot échangé...), pour que les choix aient un rapport avec la question.
+- Duels : correction de l'affichage (balises <br> et <b> qui s'affichaient en clair).
+- Crédits : ajout de Simon.
