@@ -84,3 +84,11 @@ VERSION 15
 - Nouvelle carte "Stats de duels" (page Classement) : victoires / défaites / égalités, % de victoires, points,
   classement entre amis et face-à-face contre chaque adversaire.
   IMPORTANT : coller dans Supabase le bloc SQL "duel_stats" (fin de supabase_duels.sql).
+
+VERSION 16
+- Anglais : Vocabulaire Colle n°6 (41 cartes) : Danger and risks (p. 188), Road accidents (p. 189), Safety (p. 191).
+  Nouveau bouton dans Anglais > Colles ; le filtre permet de choisir chaque sous-partie.
+- Chimie (Structure des entités chimiques) : 25 cartes issues de tes fiches (couches, sous-couches, valence, tableau périodique,
+  rayon atomique, octet/hypervalence, lacune, acides/bases de Lewis, charge formelle).
+- Physique : nouveau chapitre "Régime sinusoïdal forcé" (9 cartes : notation complexe, impédances, quadrature, résonance, HF/BF).
+- Aucune migration SQL nécessaire pour cette version.
