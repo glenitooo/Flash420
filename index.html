@@ -1357,7 +1357,6 @@
         <button class="btn btn-secondary" id="btn-toggle-ds-builder" type="button" style="width:100%;">Choisir des chapitres ▼</button>
         <div id="ds-builder-panel" style="display:none; margin-top:12px; padding-top:12px; border-top:1px dashed var(--border);">
           <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
-            <button class="btn btn-secondary" id="btn-ds-preset-pc" type="button" style="padding:6px 10px; font-size:11.5px;">Sélectionner Physique-Chimie</button>
             <button class="btn btn-secondary" id="btn-ds-clear-all" type="button" style="padding:6px 10px; font-size:11.5px;">Tout décocher</button>
           </div>
           <div id="ds-chapters-checklist" style="max-height:220px; overflow-y:auto; display:flex; flex-direction:column; gap:6px; margin-bottom:10px;"></div>
@@ -1804,14 +1803,18 @@
         <button class="btn btn-primary" id="btn-mix-reveal" type="button">Afficher la réponse</button>
       </div>
 
-      <div id="mix-next-wrap" class="anglais-rating-grid" style="display:none;">
+      <div id="mix-next-wrap" class="rating-grid" style="display:none;">
         <button class="btn btn-rate-fail" id="btn-mix-fail" type="button">
-          <span>À revoir</span>
-          <small>Question suivante</small>
+          <span>Raté</span>
+          <small id="mix-fail-label">J+1</small>
+        </button>
+        <button class="btn btn-rate-mid" id="btn-mix-mid" type="button">
+          <span>J'hésite</span>
+          <small id="mix-mid-label">J+2</small>
         </button>
         <button class="btn btn-rate-ok" id="btn-mix-ok" type="button">
-          <span>Compris / Validé</span>
-          <small>Question suivante</small>
+          <span>Réussi</span>
+          <small id="mix-ok-label">+1/5</small>
         </button>
       </div>
     </div>
@@ -2666,7 +2669,8 @@ function escapeHtml(str) {
 }
 
 function stripChapPrefix(text) {
-  return String(text || "").replace(/^Chap\.\s*\d+\s*[—–-]\s*/i, "");
+  return String(text || "").replace(/^Chap\.\s*\d+\s*[—–-]\s*/i, "")
+    .replace(/<br\s*\/?>/gi, "\n").replace(/<\/?(?:b|i|u|strong|em)>/gi, "");
 }
 
 /* =========================================================
@@ -3971,15 +3975,65 @@ function _renderMixCardCore() {
     document.getElementById("mix-card-hint").textContent = "Passe à la question suivante";
     document.getElementById("mix-reveal-wrap").style.display = "none";
     document.getElementById("mix-next-wrap").style.display = "grid";
+    mixUpdateRatingLabels(item);
   }
 
   renderMathInEl(contentEl);
 }
 
-function advanceMixCard(wasOk) {
+function mixFindSrsCard(item) { return item && item.uid ? allCards.find(c => c.id === item.uid) : null; }
+function mixUpdateRatingLabels(item) {
+  const f = document.getElementById("mix-fail-label"), m = document.getElementById("mix-mid-label"), o = document.getElementById("mix-ok-label");
+  const card = mixFindSrsCard(item);
+  if (card) {
+    const box = card.box || 0;
+    const days = LEITNER_INTERVALS_DAYS[Math.min(box, LEITNER_INTERVALS_DAYS.length - 1)];
+    f.textContent = `J+1 (${Math.floor(box / 2)}/5)`;
+    m.textContent = "J+2";
+    o.textContent = box + 1 >= 5 ? "Acquise (5/5)" : `+1/5 (J+${days})`;
+  } else {
+    f.textContent = "revu au prochain quiz"; m.textContent = "revu bientôt"; o.textContent = "revu plus tard";
+  }
+}
+function mixApplyRating(item, mode) {
+  const card = mixFindSrsCard(item);
+  if (card) {
+    const curBox = card.box || 0;
+    if (mode === "fail") {
+      card.box = Math.floor(curBox / 2);
+      card.dueAt = addDaysMs(1);
+      showToast(`Raté : ${card.box}/5 • À revoir demain`);
+    } else if (mode === "mid") {
+      card.dueAt = addDaysMs(2);
+      showToast("J'hésite : à revoir dans J+2");
+    } else {
+      const days = LEITNER_INTERVALS_DAYS[Math.min(curBox, LEITNER_INTERVALS_DAYS.length - 1)];
+      card.box = Math.min(5, curBox + 1);
+      if (card.box >= 5) {
+        card.dueAt = 4102444800000; card.acquiredAt = Date.now();
+        showToast("+1/5 → Acquise (5/5) !");
+      } else {
+        card.dueAt = addDaysMs(jitterDays(days, card));
+        showToast(`Réussi : +1/5 (${card.box}/5) • pas avant J+${days}`);
+      }
+    }
+    saveCards();
+    return;
+  }
+  const st = angState.items[item.uid];
+  if (st) {
+    if (mode === "ok") { st.status = "OK"; st.streak += 1; st.priorityNext = false; st.skipQuizzes = st.streak === 1 ? 2 : (st.streak === 2 ? 4 : 7); }
+    else if (mode === "mid") { st.status = "OK"; st.priorityNext = false; st.skipQuizzes = 1; }
+    else { st.status = "FAIL"; st.streak = 0; st.skipQuizzes = 0; st.priorityNext = true; }
+    saveAnglaisState();
+  }
+}
+function advanceMixCard(mode) {
+  if (mode === true) mode = "ok"; else if (mode === false) mode = "fail";
   const cur = mixQueue[mixIdx];
+  if (cur) mixApplyRating(cur, mode);
   if (cur && cur.uid) addToCycleSeen(activeMixPoolKey, cur.uid);
-  if (wasOk) mixOk += 1;
+  if (mode === "ok") mixOk += 1;
   logActivity();
   mixIdx += 1;
   mixFlipped = false;
@@ -4253,8 +4307,9 @@ document.getElementById("btn-mix-reveal").addEventListener("click", () => {
   mixFlipped = true;
   renderMixCardFlip();
 });
-document.getElementById("btn-mix-fail").addEventListener("click", () => advanceMixCard(false));
-document.getElementById("btn-mix-ok").addEventListener("click", () => advanceMixCard(true));
+document.getElementById("btn-mix-fail").addEventListener("click", () => advanceMixCard("fail"));
+document.getElementById("btn-mix-mid").addEventListener("click", () => advanceMixCard("mid"));
+document.getElementById("btn-mix-ok").addEventListener("click", () => advanceMixCard("ok"));
 
 document.querySelectorAll(".theme-btn").forEach(btn => {
   btn.addEventListener("click", () => themeWithTransition(btn.dataset.setTheme));
@@ -4915,10 +4970,13 @@ document.addEventListener("keydown", (e) => {
       renderMixCardFlip();
     } else if (mixFlipped && (e.key === "1" || e.key === "&")) {
       e.preventDefault();
-      advanceMixCard(false);
+      advanceMixCard("fail");
     } else if (mixFlipped && (e.key === "2" || e.key === "é")) {
       e.preventDefault();
-      advanceMixCard(true);
+      advanceMixCard("mid");
+    } else if (mixFlipped && (e.key === "3" || e.key === '"')) {
+      e.preventDefault();
+      advanceMixCard("ok");
     }
   }
 });
@@ -5060,7 +5118,7 @@ document.getElementById("btn-home-quick-ds")?.addEventListener("click", () => {
 });
 
 // Presets DS Physique-Chimie / Tout décocher
-document.getElementById("btn-ds-preset-pc")?.addEventListener("click", () => {
+document.getElementById("btn-ds-preset-pc")?.addEventListener("click", () => { /* bouton retiré */ if (true) return;
   selectedDsChapters.clear();
   ["physique", "chimie"].forEach(subj => {
     getOrderedChaptersForSubject(subj).forEach(ch => {

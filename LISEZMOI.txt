@@ -92,3 +92,12 @@ VERSION 16
   rayon atomique, octet/hypervalence, lacune, acides/bases de Lewis, charge formelle).
 - Physique : nouveau chapitre "Régime sinusoïdal forcé" (9 cartes : notation complexe, impédances, quadrature, résonance, HF/BF).
 - Aucune migration SQL nécessaire pour cette version.
+
+VERSION 17
+- Session multi-chapitres et Mélange général : notation en 3 niveaux comme en révision normale
+  (Raté / J'hésite / Réussi) avec les délais en jours ; la carte est replanifiée (Leitner).
+  Raccourcis clavier 1 / 2 / 3.
+- Suppression du bouton « Sélectionner Physique-Chimie » (tout cocher).
+- Correction : les balises <br> et <b> qui s'affichaient en clair sur les nouvelles cartes (maths, chimie, physique) sont nettoyées,
+  y compris pour les cartes déjà présentes sur ton appareil.
+- Aucune migration SQL nécessaire.
