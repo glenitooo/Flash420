@@ -917,6 +917,8 @@
   .theme-btn { width: 24px; height: 24px; }
   .theme-switcher { gap: 6px; }
   .theme-btn.active { transform: scale(1.12); }
+  .theme-btn { touch-action: manipulation; -webkit-tap-highlight-color: transparent; position: relative; }
+  .theme-btn::after { content: ""; position: absolute; inset: -6px; }
   .back-btn { min-height: 36px; }
   .btn-rate-known { min-height: 34px; padding: 6px 12px; font-size: 12px; }
   .icon-del { min-height: 34px; }
@@ -1359,7 +1361,8 @@
           <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
             <button class="btn btn-secondary" id="btn-ds-clear-all" type="button" style="padding:6px 10px; font-size:11.5px;">Tout décocher</button>
           </div>
-          <div id="ds-chapters-checklist" style="max-height:220px; overflow-y:auto; display:flex; flex-direction:column; gap:6px; margin-bottom:10px;"></div>
+          <input type="search" id="ds-search" placeholder="Rechercher un chapitre (ex. matrices, lewis, danger…)" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" style="width:100%; margin-bottom:8px;" />
+          <div id="ds-chapters-checklist" style="max-height:300px; overflow-y:auto; display:flex; flex-direction:column; gap:6px; margin-bottom:10px;"></div>
           <div style="display:flex; gap:8px; align-items:center;">
             <span id="ds-selected-count" style="font-size:12px; font-weight:700; color:var(--text-muted); flex:1;">0 chapitre sélectionné</span>
             <button class="btn btn-primary" id="btn-start-ds-session" type="button" style="width:auto; padding:10px 14px; font-size:13px;">Lancer la session →</button>
@@ -2020,6 +2023,7 @@
         </div>
         <div class="lb-tabs">
           <button class="btn btn-secondary deck-subtab active" data-lb="week" type="button">Cette semaine</button>
+          <button class="btn btn-secondary deck-subtab" data-lb="total" type="button">Total</button>
           <button class="btn btn-secondary deck-subtab" data-lb="streak" type="button">Série</button>
           <button class="btn btn-secondary deck-subtab" data-lb="acquired" type="button">Acquises</button>
         </div>
@@ -2729,10 +2733,7 @@ function navigateTo(viewId, pushHistory = true) {
 }
 
 function themeWithTransition(theme) {
-  if (document.startViewTransition && !prefersReducedMotion()) {
-    document.documentElement.dataset.nav = "theme";
-    try { const t = document.startViewTransition(() => applyTheme(theme)); t.ready.catch(() => {}); t.finished.catch(() => {}); return; } catch (e) {}
-  }
+  // Pas de View Transition ici : sur certains iPhone elle bloquait le changement de thème.
   applyTheme(theme);
 }
 
@@ -5040,6 +5041,23 @@ renderAnglaisCard = function() {
 // Mode Préparation DS (sélection multi-chapitres)
 let selectedDsChapters = new Set();
 
+function dsNorm(t) { return String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); }
+function dsApplySearch() {
+  const q = dsNorm(($("ds-search") || {}).value || "").trim().split(/\s+/).filter(Boolean);
+  const box = document.getElementById("ds-chapters-checklist");
+  if (!box) return;
+  let shown = 0;
+  box.querySelectorAll("label").forEach(l => {
+    const ok = q.every(w => (l.dataset.search || "").includes(w));
+    l.style.display = ok ? "flex" : "none";
+    if (ok) shown++;
+  });
+  let empty = document.getElementById("ds-search-empty");
+  if (!shown) {
+    if (!empty) { empty = document.createElement("p"); empty.id = "ds-search-empty"; empty.className = "card-hint"; empty.textContent = "Aucun chapitre trouvé."; box.appendChild(empty); }
+  } else if (empty) empty.remove();
+}
+document.getElementById("ds-search")?.addEventListener("input", dsApplySearch);
 function renderDsChecklist() {
   const box = document.getElementById("ds-chapters-checklist");
   const countLbl = document.getElementById("ds-selected-count");
@@ -5055,6 +5073,7 @@ function renderDsChecklist() {
       const key = `${subj}::${ch}`;
       const label = document.createElement("label");
       label.style.cssText = "display:flex; align-items:center; gap:8px; padding:7px 10px; border-radius:10px; background:var(--surface); border:1px solid var(--border); cursor:pointer; font-size:12.5px;";
+      label.dataset.search = dsNorm(subjectDisplayName(subj) + " " + ch);
       const checked = selectedDsChapters.has(key) ? "checked" : "";
       label.innerHTML = `
         <input type="checkbox" data-ds-key="${escapeHtml(key)}" ${checked} style="accent-color:var(--accent); width:16px; height:16px; flex-shrink:0;" />
@@ -5075,6 +5094,7 @@ function renderDsChecklist() {
     });
   });
   updateDsCountLabel();
+  dsApplySearch();
 }
 
 function updateDsCountLabel() {
@@ -5765,6 +5785,7 @@ function renderLeaderboard() {
   const rows = enrichRows(lbRows);
   const cfg = {
     week: { key: "week", unit: "révisions", sub: r => `${r.total_reviews} au total` },
+    total: { key: "total_reviews", unit: "révisions au total", sub: r => `${r.week} cette semaine • ${r.acquired} cartes acquises` },
     streak: { key: "streakNow", unit: "jours d'affilée", sub: r => `record : ${Math.max(r.best_streak || 0, r.streakNow)} j` },
     acquired: { key: "acquired", unit: "cartes acquises", sub: r => `${r.week} révisions cette semaine` }
   }[lbTab];

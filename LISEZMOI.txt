@@ -101,3 +101,12 @@ VERSION 17
 - Correction : les balises <br> et <b> qui s'affichaient en clair sur les nouvelles cartes (maths, chimie, physique) sont nettoyées,
   y compris pour les cartes déjà présentes sur ton appareil.
 - Aucune migration SQL nécessaire.
+
+VERSION 18
+- Classement : nouvel onglet "Total" (toutes les révisions depuis le début, jamais remis à zéro), à côté de "Cette semaine".
+  L'onglet "Acquises" et "Série" restent cumulés aussi. Aucune migration SQL nécessaire.
+
+VERSION 19
+- Session multi-chapitres : barre de recherche pour trouver vite un chapitre (sans accents, plusieurs mots possibles) ; liste plus haute.
+- Thème : le changement de couleur n'utilise plus l'animation de transition, qui bloquait le changement sur certains iPhone ; zones de tap agrandies.
+- Si l'onglet "Total" n'apparaît pas dans Classement : uploade bien TOUS les fichiers puis recharge le site 2 fois (ancienne version en cache).
