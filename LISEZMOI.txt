@@ -110,3 +110,10 @@ VERSION 19
 - Session multi-chapitres : barre de recherche pour trouver vite un chapitre (sans accents, plusieurs mots possibles) ; liste plus haute.
 - Thème : le changement de couleur n'utilise plus l'animation de transition, qui bloquait le changement sur certains iPhone ; zones de tap agrandies.
 - Si l'onglet "Total" n'apparaît pas dans Classement : uploade bien TOUS les fichiers puis recharge le site 2 fois (ancienne version en cache).
+
+VERSION 20
+- Nombres réels : 7 nouvelles cartes (densité, caractérisation par suites, droite achevée, décimaux, approximation décimale, partie dense).
+- Systèmes linéaires : 11 nouvelles cartes (inversibilité des triangulaires/diagonales, matrices de dilatation, permutation, transvection,
+  effet à gauche / à droite, tableau récapitulatif).
+- Correction par rapport au cours : AT_{i,j}(λ) correspond à C_j <- C_j + λC_i (et non C_i <- C_i + λC_j).
+- Aucune migration SQL nécessaire.
