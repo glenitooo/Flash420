@@ -117,3 +117,14 @@ VERSION 20
   effet à gauche / à droite, tableau récapitulatif).
 - Correction par rapport au cours : AT_{i,j}(λ) correspond à C_j <- C_j + λC_i (et non C_i <- C_i + λC_j).
 - Aucune migration SQL nécessaire.
+
+VERSION 21
+- Exercices : 12 nouveaux exercices de maths (1 CCINP + 1 Mines-Ponts par chapitre) avec corrigé détaillé :
+  Ensembles, Applications, Structures algébriques, Matrices, Systèmes linéaires, Nombres réels.
+  Ce sont des exercices écrits "dans l'esprit" des banques CCINP / Mines-Ponts, pas les énoncés officiels recopiés.
+- Nouvelle matière "Informatique" (Python ITC) : 30 fiches rangées en 3 chapitres, tirées de tes fiches de révision surlignées
+  (chap. 1 variables/listes/dictionnaires, chap. 2 conditions/boucles/fonctions, chap. 3 modules/numpy/matplotlib/fichiers).
+- Aucune migration SQL nécessaire.
+
+VERSION 22
+- Informatique : nouvelle fiche "str, int, float" (ce que font les 3 types, les conversions et à quoi ça sert). 31 fiches au total.
