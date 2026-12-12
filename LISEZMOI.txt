@@ -128,3 +128,11 @@ VERSION 21
 
 VERSION 22
 - Informatique : nouvelle fiche "str, int, float" (ce que font les 3 types, les conversions et à quoi ça sert). 31 fiches au total.
+
+VERSION 23
+- Duels : distracteurs plus intelligents. Les modifications de symboles ne touchent plus que l'intérieur des formules, les modifications de mots
+  que le texte ; chaque variante est vérifiée (accolades, KaTeX, inégalités cohérentes) ; les 3 variantes sont de types différents
+  (quantificateur/symbole, fraction inversée, signe, valeur numérique voisine, +∞/-∞, exposant) ; réponses courtes numériques : valeurs voisines.
+- Nouveau : "Planning des colles" (menu principal) : date de chaque colle, jours restants, progression (cartes acquises), cartes à revoir avant la colle,
+  rythme conseillé par jour, bouton "Réviser maintenant". Les dates sont enregistrées sur l'appareil.
+- Aucune migration SQL nécessaire.

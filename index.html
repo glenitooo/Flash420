@@ -1177,6 +1177,14 @@
           <span class="menu-tile-badge">Ouvrir →</span>
         </button>
 
+        <button class="menu-tile" id="btn-open-planning" type="button">
+          <div>
+            <div class="menu-tile-title">Planning des colles</div>
+            <div class="menu-tile-sub">Dates, progression et cartes à revoir avant chaque colle</div>
+          </div>
+          <span class="menu-tile-badge">Ouvrir →</span>
+        </button>
+
         <button class="menu-tile" id="btn-open-exercises" type="button">
           <div>
             <div class="menu-tile-title">Exercices</div>
@@ -1955,6 +1963,18 @@
   <!-- ========================================================= -->
   <!-- 12. COMPTE & CLASSEMENT                                    -->
   <!-- ========================================================= -->
+  <!-- PLANNING DES COLLES -->
+  <section id="view-planning" class="view-section">
+    <div class="hero-card" style="padding:18px 20px;">
+      <span class="hero-kicker">Planning</span>
+      <h2 class="hero-title" style="font-size:20px; margin-bottom:6px;">Planning des colles</h2>
+      <p class="hero-desc" style="margin-bottom:12px;">
+        Indique la date de chaque colle (elle reste enregistrée sur cet appareil). Tu vois ta progression, les cartes à revoir avant la colle et un rythme conseillé.
+      </p>
+      <div id="planning-list"></div>
+    </div>
+  </section>
+
   <section id="view-leaderboard" class="view-section">
     <div class="box-card" id="acct-auth-card">
       <span class="hero-kicker">Compte &amp; classement</span>
@@ -2869,6 +2889,8 @@ function updateBreadcrumb(viewId) {
   } else if (viewId === "maths-chapters") {
     const chSubj = document.getElementById("btn-maths-shuffle-all").dataset.shuffleSubj || "maths";
     parts.push("Flashcards", subjectDisplayName(chSubj));
+  } else if (viewId === "planning") {
+    parts.push("Menu", "Planning des colles");
   } else if (viewId === "anglais-menu") {
     parts.push("Flashcards", "Anglais", "Colles");
   } else if (viewId === "anglais-quiz") {
@@ -4359,6 +4381,96 @@ function angOpenColle(n) {
   navigateTo("anglais-quiz");
 }
 document.getElementById("btn-open-colle-6").addEventListener("click", () => angOpenColle(6));
+/* =========================================================
+   PLANNING DES COLLES
+   ========================================================= */
+const COLLE_DATES_KEY = "flash420_colle_dates";
+const PLANNING_SETS = [
+  { key: "maths_colle8", label: "Maths — Question flash colle semaine 9", kind: "srs" },
+  { key: "maths_colle10", label: "Maths — Question flash colle semaine 10", kind: "srs" },
+  { key: "maths_colle11", label: "Maths — Question flash colle semaine 11", kind: "srs" },
+  { key: "ang5", label: "Anglais — Vocabulaire colle n°5", kind: "ang", n: 5 },
+  { key: "ang6", label: "Anglais — Vocabulaire colle n°6", kind: "ang", n: 6 }
+];
+function loadColleDates() { try { const o = JSON.parse(safeGetItem(COLLE_DATES_KEY) || "{}"); return o && typeof o === "object" ? o : {}; } catch (e) { return {}; } }
+function saveColleDates(o) { safeSetItem(COLLE_DATES_KEY, JSON.stringify(o)); }
+function planningParseDate(s) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ""); if (!m) return null;
+  return new Date(+m[1], +m[2] - 1, +m[3]);
+}
+function planningStats(set, endMs) {
+  if (set.kind !== "srs") return null;
+  const cards = getSubjectCards(set.key);
+  const rest = cards.filter(c => (c.box || 0) < 5);
+  const now = Date.now();
+  return {
+    total: cards.length, acq: cards.length - rest.length,
+    dueNow: rest.filter(c => (c.dueAt || 0) <= now).length,
+    dueBefore: endMs ? rest.filter(c => (c.dueAt || 0) <= endMs).length : null,
+    rest: rest.length
+  };
+}
+function renderPlanning() {
+  const box = document.getElementById("planning-list"); if (!box) return;
+  const dates = loadColleDates();
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const rows = PLANNING_SETS.map(set => {
+    const d = planningParseDate(dates[set.key]);
+    const days = d ? Math.round((d - today) / 86400000) : null;
+    return { set, d, days };
+  });
+  rows.sort((a, b) => {
+    const fa = a.days !== null && a.days >= 0, fb = b.days !== null && b.days >= 0;
+    if (fa && fb) return a.days - b.days;
+    if (fa !== fb) return fa ? -1 : 1;
+    return 0;
+  });
+  box.innerHTML = "";
+  rows.forEach(({ set, d, days }) => {
+    const endMs = d ? d.getTime() + 86400000 - 1 : null;
+    const st = planningStats(set, days !== null && days >= 0 ? endMs : null);
+    const card = document.createElement("div");
+    card.className = "box-card"; card.style.marginBottom = "10px";
+    let status = "Pas de date : choisis-la avec le calendrier.";
+    if (days !== null) status = days > 0 ? `Colle dans ${days} jour${days > 1 ? "s" : ""}` : days === 0 ? "Colle aujourd'hui !" : "Colle passée";
+    let body = "";
+    if (st) {
+      const pct = st.total ? Math.round(100 * st.acq / st.total) : 0;
+      body += `<div style="font-size:13px; color:var(--text-muted); margin:6px 0 4px;">Acquises : <b>${st.acq}/${st.total}</b> (${pct} %)</div>
+        <div style="height:8px; border-radius:6px; background:var(--border); overflow:hidden;"><div style="height:100%; width:${pct}%; background:var(--accent, #38bdf8);"></div></div>`;
+      let line = `À revoir : <b>${st.rest}</b> carte${st.rest > 1 ? "s" : ""} (dont <b>${st.dueNow}</b> due${st.dueNow > 1 ? "s" : ""} aujourd'hui)`;
+      if (days !== null && days >= 0 && st.rest > 0) {
+        const per = Math.ceil(st.rest / Math.max(days, 1));
+        line += `<br>Rythme conseillé : environ <b>${per}</b> carte${per > 1 ? "s" : ""} par jour jusqu'à la colle.`;
+      }
+      body += `<div style="font-size:13px; margin-top:8px;">${line}</div>`;
+    } else {
+      body += `<div style="font-size:13px; color:var(--text-muted); margin-top:6px;">Les cartes d'anglais se révisent dans la rubrique Anglais.</div>`;
+    }
+    card.innerHTML = `
+      <div style="display:flex; justify-content:space-between; gap:10px; align-items:flex-start; flex-wrap:wrap;">
+        <div style="flex:1; min-width:200px;">
+          <div class="deck-item-title" style="font-size:15px; margin-bottom:2px;">${escapeHtml(set.label)}</div>
+          <div style="font-size:13px; font-weight:700; color:${days !== null && days >= 0 && days <= 3 ? "var(--danger, #f87171)" : "var(--text-muted)"};">${escapeHtml(status)}</div>
+        </div>
+        <input type="date" data-colle-date="${set.key}" value="${escapeHtml(dates[set.key] || "")}" style="width:auto; min-width:150px;" />
+      </div>
+      ${body}
+      <div style="margin-top:10px;"><button class="btn btn-primary" type="button" data-colle-go="${set.key}" style="width:100%; padding:10px; font-size:13.5px;">Réviser maintenant</button></div>`;
+    box.appendChild(card);
+  });
+  box.querySelectorAll("[data-colle-date]").forEach(inp => inp.addEventListener("change", () => {
+    const o = loadColleDates(); const k = inp.dataset.colleDate;
+    if (inp.value) o[k] = inp.value; else delete o[k];
+    saveColleDates(o); renderPlanning();
+  }));
+  box.querySelectorAll("[data-colle-go]").forEach(btn => btn.addEventListener("click", () => {
+    const set = PLANNING_SETS.find(s => s.key === btn.dataset.colleGo); if (!set) return;
+    if (set.kind === "ang") angOpenColle(set.n); else openSrsSubject(set.key, "ALL", false);
+  }));
+}
+document.getElementById("btn-open-planning")?.addEventListener("click", () => { renderPlanning(); navigateTo("planning"); });
+
 document.getElementById("btn-open-colle-5").addEventListener("click", () => {
   if (angColleOfFilter(angState.subFilter) !== 5) { angOpenColle(5); return; }
   startAnglaisQuiz();
@@ -6127,39 +6239,125 @@ const DUEL_SWAPS = [
   ["\\cap", "\\cup"], ["\\subset", "\\supset"], ["\\in ", "\\notin "], ["\\neq", "="], ["\\sum", "\\prod"],
   ["\\sin", "\\cos"], ["\\mathrm{ch}", "\\mathrm{sh}"], ["\\cosh", "\\sinh"], ["\\arctan", "\\arcsin"], ["\\max(", "\\min("], ["\\sup(", "\\inf("],
   ["\\mathbb{N}^*", "\\mathbb{N}"], ["\\mathbb{K}^*", "\\mathbb{K}"], ["\\mathbb{R}", "\\mathbb{C}"], ["\\mathbb{Z}", "\\mathbb{N}"],
-  ["_{ij}", "_{ji}"], ["_{ik}", "_{ki}"], ["_{jk}", "_{kj}"],
+  ["+\\infty", "-\\infty"], ["^{2}", "^{3}"], ["^2", "^3"], ["_{ij}", "_{ji}"], ["_{ik}", "_{ki}"], ["_{jk}", "_{kj}"],
   ["supérieur", "inférieur"], ["majorant", "minorant"], ["majorée", "minorée"], ["plus petit", "plus grand"], ["sup ", "inf "],
   ["maximum", "minimum"], ["croissante", "décroissante"], ["injective", "surjective"],
   ["toujours", "parfois"], ["non nul", "nul"],
   ["diagonale", "triangulaire"], ["colonne", "ligne"], ["commutent", "ne commutent pas"],
   [" et ", " ou "], [" ou ", " et "], ["réelle", "complexe"], ["dérivable", "continue"]
 ];
-function duelSwapOnce(s, a, b, all) {
-  const out = [];
-  let i = s.indexOf(a);
-  if (i < 0) { i = s.indexOf(b); if (i < 0) return out; [a, b] = [b, a]; }
-  out.push(s.slice(0, i) + b + s.slice(i + a.length));
-  if (all && s.split(a).length > 2) out.push(s.split(a).join(b));
+function duelSplitMath(s) {
+  const out = []; const re = /\$\$[\s\S]+?\$\$|\$[^$]+?\$/g; let last = 0, x;
+  while ((x = re.exec(s))) {
+    if (x.index > last) out.push({ t: s.slice(last, x.index), m: false });
+    out.push({ t: x[0], m: true }); last = x.index + x[0].length;
+  }
+  if (last < s.length) out.push({ t: s.slice(last), m: false });
   return out;
 }
-function duelMutations(a) {
-  const res = new Set();
+function duelBalanced(s) {
+  let c = 0; for (const ch of s) { if (ch === "{") c++; else if (ch === "}") { c--; if (c < 0) return false; } }
+  if (c !== 0) return false;
+  if ((s.match(/\\left/g) || []).length !== (s.match(/\\right/g) || []).length) return false;
+  if ((s.match(/\\begin/g) || []).length !== (s.match(/\\end/g) || []).length) return false;
+  return (s.match(/\$/g) || []).length % 2 === 0;
+}
+function duelMathOk(s) {
+  if (!duelBalanced(s)) return false;
+  if (typeof katex === "undefined" || !katex.renderToString) return true;
+  return duelSplitMath(s).every(seg => {
+    if (!seg.m) return true;
+    const inner = seg.t.startsWith("$$") ? seg.t.slice(2, -2) : seg.t.slice(1, -1);
+    try { katex.renderToString(inner, { throwOnError: true }); return true; } catch (e) { return false; }
+  });
+}
+// Les échanges « LaTeX » ne touchent que l'intérieur des formules, les échanges « mots » que le texte.
+function duelIsMathSwap(x, y) { return /[\\_^]/.test(x) || /[\\_^]/.test(y); }
+function duelSwapInSeg(seg, a, b) {
+  const out = [];
+  let i = seg.indexOf(a);
+  if (i < 0) { i = seg.indexOf(b); if (i < 0) return out; [a, b] = [b, a]; }
+  out.push(seg.slice(0, i) + b + seg.slice(i + a.length));
+  if (seg.split(a).length > 2) out.push(seg.split(a).join(b));
+  return out;
+}
+function duelSegMutations(a, fn, wantMath) {
+  const segs = duelSplitMath(a);
+  const noMath = !segs.some(s => s.m);
+  const res = [];
+  segs.forEach((seg, k) => {
+    if (!noMath && seg.m !== wantMath) return;
+    if (noMath && wantMath) return;
+    fn(seg.t).forEach(m => { const c = segs.slice(); c[k] = { t: m, m: seg.m }; res.push(c.map(z => z.t).join("")); });
+  });
+  return res;
+}
+function duelMutationGroups(a) {
+  const G = { swap: [], prod: [], frac: [], sign: [], num: [] };
   DUEL_SWAPS.forEach(([x, y]) => {
-    if (a.indexOf(x) >= 0) duelSwapOnce(a, x, y, true).forEach(m => res.add(m));
-    if (a.indexOf(y) >= 0 && x !== "\\neq" && x.indexOf(y) < 0) duelSwapOnce(a, y, x, true).forEach(m => res.add(m));
+    const isMath = duelIsMathSwap(x, y);
+    const fn = seg => {
+      let r = [];
+      if (seg.indexOf(x) >= 0) r = r.concat(duelSwapInSeg(seg, x, y));
+      if (seg.indexOf(y) >= 0 && x !== "\\neq" && x.indexOf(y) < 0) r = r.concat(duelSwapInSeg(seg, y, x));
+      return r;
+    };
+    duelSegMutations(a, fn, isMath).forEach(m => G.swap.push(m));
   });
   // produits inversés : X^{-1}Y^{-1} <-> Y^{-1}X^{-1}, X^TY^T <-> Y^TX^T
   const rp = /([A-Z])\^\{?(-1|T)\}?\s*([A-Z])\^\{?\2\}?/;
   const m = a.match(rp);
-  if (m) res.add(a.replace(m[0], m[0].replace(rp, (z, X, e, Y) => Y + "^{" + e + "}" + X + "^{" + e + "}")));
+  if (m) G.prod.push(a.replace(m[0], m[0].replace(rp, (z, X, e, Y) => Y + "^{" + e + "}" + X + "^{" + e + "}")));
   // fractions inversées
   const fr = a.match(/\\frac\{([^{}]+)\}\{([^{}]+)\}/);
-  if (fr && fr[1] !== fr[2]) res.add(a.replace(fr[0], "\\frac{" + fr[2] + "}{" + fr[1] + "}"));
-  // signe + / - dans une formule
-  const sg = a.match(/([\w}\)])\s*([+-])\s*([\\\w\(])/);
-  if (sg && a.indexOf("$") >= 0) res.add(a.replace(sg[0], sg[1] + (sg[2] === "+" ? "-" : "+") + sg[3]));
-  res.delete(a);
-  return Array.from(res).filter(x => x.length > 0);
+  if (fr && fr[1] !== fr[2]) G.frac.push(a.replace(fr[0], "\\frac{" + fr[2] + "}{" + fr[1] + "}"));
+  // signe + / - dans une formule (uniquement dans les parties mathématiques)
+  duelSegMutations(a, seg => {
+    const sg = seg.match(/([\w}\)])\s*([+-])\s*([\\\w\(])/);
+    return sg ? [seg.replace(sg[0], sg[1] + (sg[2] === "+" ? "-" : "+") + sg[3])] : [];
+  }, true).forEach(x => G.sign.push(x));
+  // valeurs numériques voisines (réponses courtes) : n -> n+1, n-1, 2n
+  if (a.length <= 60) {
+    const re = /(?<![\w.,])(\d+)(?![\w.,])/g; let x, k = 0;
+    while ((x = re.exec(a)) && k < 2) {
+      k++; const n = parseInt(x[1], 10);
+      [n + 1, n - 1, 2 * n].forEach(v => { if (v >= 0 && v !== n) G.num.push(a.slice(0, x.index) + v + a.slice(x.index + x[1].length)); });
+    }
+  }
+  const dirs = s => ({ ge: /\\geq|\\ge\b|>/.test(s), le: /\\leq|\\le\b|</.test(s) });
+  const d0 = dirs(a);
+  const sane = z => {
+    const d = dirs(z);
+    if (d.ge && d.le && !(d0.ge && d0.le)) return false;           // chaîne d'inégalités incohérente
+    if (/(\p{L}{4,}) \(ou \1\)/u.test(z)) return false;           // « supérieure (ou supérieure) »
+    return true;
+  };
+  Object.keys(G).forEach(k => { G[k] = G[k].filter(z => z && z !== a && sane(z) && duelMathOk(z)); });
+  return G;
+}
+function duelMutations(a) {
+  const G = duelMutationGroups(a);
+  return [].concat(G.swap, G.prod, G.frac, G.sign, G.num);
+}
+function duelAnsKind(a) {
+  const rest = a.replace(/\$\$[\s\S]+?\$\$|\$[^$]+?\$/g, "").trim();
+  if (/\$/.test(a) && rest.length < 0.3 * a.length) return "math";
+  return /\d/.test(a) && a.length <= 40 ? "num" : "text";
+}
+// Choisit jusqu'à 3 variantes en les répartissant entre les types de modification (variété, pas 3 fois la même)
+function duelPickMutations(a, seenM) {
+  const G = duelMutationGroups(a);
+  const kind = duelAnsKind(a);
+  const order = kind === "num" ? ["num", "sign", "swap", "frac", "prod"] : kind === "math" ? ["swap", "frac", "prod", "sign", "num"] : ["swap", "prod", "frac", "sign", "num"];
+  const lists = order.map(k => duelShuffle(G[k]).filter(x => { const n = duelNorm(x); if (seenM.has(n)) return false; return true; }));
+  const picked = [];
+  for (let round = 0; round < 3 && picked.length < 3; round++) {
+    for (const L of lists) {
+      if (picked.length >= 3) break;
+      while (L.length) { const x = L.shift(); const n = duelNorm(x); if (!seenM.has(n)) { seenM.add(n); picked.push(x); break; } }
+    }
+  }
+  return picked;
 }
 function duelShuffle(a) { const r = a.slice(); for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; }
 function duelBuildQuestions(subjKey, chap, n) {
@@ -6189,11 +6387,13 @@ function duelBuildQuestions(subjKey, chap, n) {
       picked.push(c.o);
     }
     // 1) variantes subtiles de la vraie réponse (même sujet que la question) ; 2) à défaut, cartes voisines du même chapitre
-    const muts = []; const seenM = new Set([r._n]);
-    duelShuffle(duelMutations(r.a)).forEach(x => { const k = duelNorm(x); if (!seenM.has(k)) { seenM.add(k); muts.push(x); } });
-    const dTexts = muts.slice(0, 3);
+    const seenM = new Set([r._n]);
+    const dTexts = duelPickMutations(r.a, seenM);
     if (dTexts.length < 3) {
-      const near = picked.filter(p => p.chap === r.chap).concat(picked.filter(p => p.chap !== r.chap));
+      const kind = duelAnsKind(r.a);
+      const near = picked.filter(p => duelAnsKind(p.a) === kind && p.chap === r.chap)
+        .concat(picked.filter(p => duelAnsKind(p.a) === kind && p.chap !== r.chap))
+        .concat(picked.filter(p => duelAnsKind(p.a) !== kind));
       for (const p of near) { if (dTexts.length >= 3) break; if (!seenM.has(p._n)) { seenM.add(p._n); dTexts.push(p.a); } }
     }
     if (dTexts.length < 1) continue;
