@@ -136,3 +136,11 @@ VERSION 23
 - Nouveau : "Planning des colles" (menu principal) : date de chaque colle, jours restants, progression (cartes acquises), cartes à revoir avant la colle,
   rythme conseillé par jour, bouton "Réviser maintenant". Les dates sont enregistrées sur l'appareil.
 - Aucune migration SQL nécessaire.
+
+VERSION 24
+- Le "Planning des colles" est retiré.
+- Retournement de carte plus doux (même effet 3D, moins brusque).
+- Nouvelle ARDOISE : un bloc-notes à côté de la carte pour écrire au stylet.
+  Activation : onglet Import/Export -> Paramètres -> case "Ardoise".
+  Pendant une révision, touche le bouton "Ardoise" (en bas à droite) pour l'ouvrir.
+  Stylo / gomme / 3 couleurs / Effacer. Aucun SQL à ajouter.
