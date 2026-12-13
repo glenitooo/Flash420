@@ -1110,7 +1110,9 @@
   .ardoise-bar .ard-sp { flex: 1; }
   .ard-color { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--border); padding: 0 !important; }
   .ard-color.active { outline: 2px solid var(--accent); outline-offset: 2px; }
-  #ardoise-canvas { flex: 1; width: 100%; touch-action: none; background: var(--surface); cursor: crosshair; min-height: 0; }
+  #ardoise-pages { flex: 1; overflow-y: auto; overflow-x: hidden; background: var(--surface-2); padding: 8px 8px 40px; min-height: 0; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+  .ard-page { display: block; width: 100%; aspect-ratio: 3 / 4; margin: 0 auto 10px; border-radius: 6px; box-shadow: 0 1px 6px rgba(0,0,0,.25); touch-action: none; background: #fff; }
+  .ard-pn { text-align: center; font-size: 11px; color: var(--text-muted); margin: -4px 0 6px; }
   @media (max-width: 899px), (orientation: portrait) {
     .ardoise-panel { left: 0; top: auto; width: auto; max-width: none; height: 42vh; }
     body.ardoise-open { padding-right: 0; padding-bottom: 42vh; }
@@ -6754,67 +6756,139 @@ window.addEventListener("load", () => {
   <div class="ardoise-bar">
     <button type="button" id="ard-pen" class="active">Stylo</button>
     <button type="button" id="ard-eraser">Gomme</button>
-    <button type="button" class="ard-color active" data-ard-color="text" style="background:var(--text);" aria-label="Noir"></button>
+    <button type="button" class="ard-color active" data-ard-color="ink" id="ard-ink" aria-label="Encre noire ou blanche"></button>
     <button type="button" class="ard-color" data-ard-color="#2563eb" style="background:#2563eb;" aria-label="Bleu"></button>
     <button type="button" class="ard-color" data-ard-color="#dc2626" style="background:#dc2626;" aria-label="Rouge"></button>
     <span class="ard-sp"></span>
+    <button type="button" id="ard-undo" aria-label="Annuler le dernier trait">↩︎</button>
+    <button type="button" id="ard-finger" title="Ce que fait le doigt">Doigt : défiler</button>
     <button type="button" id="ard-clear">Effacer</button>
     <button type="button" id="ard-close" aria-label="Fermer">✕</button>
   </div>
-  <canvas id="ardoise-canvas"></canvas>
+  <div id="ardoise-pages"></div>
 </div>
 <script>
 (function () {
-  const KEY = "flash420_ardoise_on";
+  const KEY = "flash420_ardoise_on", FKEY = "flash420_ardoise_finger";
   const VIEWS = ["srs-workspace", "anglais-quiz", "mix-quiz", "espagnol-workspace"];
-  const body = document.body;
-  const cv = document.getElementById("ardoise-canvas");
-  const ctx = cv.getContext("2d");
-  let tool = "pen", color = "text", drawing = false, last = null;
+  const body = document.body, box = document.getElementById("ardoise-pages");
+  // pages : [{cv, ctx, strokes:[{c, w, e, pts:[[x/W, y/W, pression]]}]}]
+  const pages = [], history = []; // history = pages où les traits ont été faits (pour annuler)
+  let tool = "pen", color = "ink", dark = false, fingerWrite = false;
   const isOn = () => safeGetItem(KEY) === "1";
-  function colorVal() { return color === "text" ? (getComputedStyle(document.documentElement).getPropertyValue("--text").trim() || "#111") : color; }
-  function resize() {
-    const r = cv.getBoundingClientRect(); if (!r.width || !r.height) return;
-    const dpr = window.devicePixelRatio || 1;
-    const w = Math.round(r.width * dpr), h = Math.round(r.height * dpr);
-    if (cv.width === w && cv.height === h) return;
-    let img = null; try { img = ctx.getImageData(0, 0, cv.width, cv.height); } catch (e) {}
-    cv.width = w; cv.height = h;
-    if (img && img.width) ctx.putImageData(img, 0, 0);
+  function isDark() {
+    const c = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();
+    const m = c.match(/^#([0-9a-f]{6})$/i); if (!m) return true;
+    const n = parseInt(m[1], 16); return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) < 110;
   }
-  function pos(e) { const r = cv.getBoundingClientRect(); const k = cv.width / r.width; return [(e.clientX - r.left) * k, (e.clientY - r.top) * k]; }
-  function seg(a, b, e) {
-    const dpr = cv.width / cv.getBoundingClientRect().width;
-    const pr = e.pointerType === "pen" && e.pressure > 0 ? e.pressure : 0.5;
-    ctx.globalCompositeOperation = tool === "eraser" ? "destination-out" : "source-over";
-    ctx.strokeStyle = colorVal(); ctx.lineCap = "round"; ctx.lineJoin = "round";
-    ctx.lineWidth = (tool === "eraser" ? 22 : 1.2 + pr * 3.2) * dpr;
-    ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+  function paintBg() {
+    dark = isDark();
+    pages.forEach(p => { p.cv.style.background = dark ? "#0b0b10" : "#ffffff"; });
+    document.getElementById("ard-ink").style.background = dark ? "#f5f5f5" : "#111";
   }
-  cv.addEventListener("pointerdown", e => { e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (x) {} drawing = true; last = pos(e); seg(last, [last[0] + 0.01, last[1]], e); });
-  cv.addEventListener("pointermove", e => {
-    if (!drawing) return; e.preventDefault();
-    const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
-    for (const ev of (evs.length ? evs : [e])) { const p = pos(ev); seg(last, p, ev); last = p; }
-  });
-  const end = () => { drawing = false; last = null; };
-  cv.addEventListener("pointerup", end); cv.addEventListener("pointercancel", end);
-  function clear() { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); ctx.restore(); }
-  function setOpen(v) {
-    body.classList.toggle("ardoise-open", !!v);
-    if (v) setTimeout(resize, 30);
+  function inkOf(st) { return st.c === "ink" ? (dark ? "#f5f5f5" : "#111111") : st.c; }
+  function drawStroke(pg, st) {
+    const ctx = pg.ctx, W = pg.cv.width, k = pg.cv.width / Math.max(1, pg.cv.getBoundingClientRect().width);
+    ctx.globalCompositeOperation = st.e ? "destination-out" : "source-over";
+    ctx.strokeStyle = st.e ? "#000" : inkOf(st); ctx.fillStyle = ctx.strokeStyle;
+    ctx.lineCap = "round"; ctx.lineJoin = "round";
+    const pts = st.pts;
+    for (let i = 0; i < pts.length; i++) {
+      const [x, y, pr] = pts[i], X = x * W, Y = y * W;
+      ctx.lineWidth = (st.e ? 24 : 1.2 + pr * 3.2) * k;
+      if (i === 0) { ctx.beginPath(); ctx.arc(X, Y, ctx.lineWidth / 2, 0, 7); ctx.fill(); continue; }
+      ctx.beginPath(); ctx.moveTo(pts[i - 1][0] * W, pts[i - 1][1] * W); ctx.lineTo(X, Y); ctx.stroke();
+    }
   }
+  function redraw(pg) { pg.ctx.clearRect(0, 0, pg.cv.width, pg.cv.height); pg.strokes.forEach(st => drawStroke(pg, st)); }
+  function fit(pg) {
+    const r = pg.cv.getBoundingClientRect(); if (!r.width) return;
+    const dpr = window.devicePixelRatio || 1, w = Math.round(r.width * dpr), h = Math.round(r.height * dpr);
+    if (pg.cv.width !== w || pg.cv.height !== h) { pg.cv.width = w; pg.cv.height = h; redraw(pg); }
+  }
+  function fitAll() { pages.forEach(fit); }
+  function addPage() {
+    const cv = document.createElement("canvas"); cv.className = "ard-page";
+    const pg = { cv, ctx: cv.getContext("2d"), strokes: [] };
+    pages.push(pg); box.appendChild(cv);
+    const lab = document.createElement("div"); lab.className = "ard-pn"; lab.textContent = "Page " + pages.length; box.appendChild(lab); pg.lab = lab;
+    cv.style.background = dark ? "#0b0b10" : "#fff";
+    bind(pg); fit(pg); return pg;
+  }
+  function sync() { // toujours une page vierge après la dernière page écrite (min. 2)
+    let last = -1; pages.forEach((p, i) => { if (p.strokes.length) last = i; });
+    const need = Math.max(2, last + 2);
+    while (pages.length < need) addPage();
+    while (pages.length > need) { const p = pages.pop(); p.cv.remove(); p.lab.remove(); }
+  }
+  function pt(pg, e) { const r = pg.cv.getBoundingClientRect(); const pr = e.pointerType === "pen" && e.pressure > 0 ? e.pressure : 0.5; return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.width, pr]; }
+  function undo() {
+    const pg = history.pop(); if (!pg) return;
+    if (pg.strokes.length) { pg.strokes.pop(); redraw(pg); }
+    sync();
+  }
+  function bind(pg) {
+    const cv = pg.cv; let cur = null, scrollY = null;
+    const touches = new Map(); let tap = null;
+    function startStroke(e) {
+      cur = { c: color, e: tool === "eraser", pts: [pt(pg, e)] }; pg.strokes.push(cur); history.push(pg);
+      drawStroke(pg, { ...cur, pts: cur.pts });
+    }
+    function cancelStroke() { if (cur) { const i = pg.strokes.indexOf(cur); if (i >= 0) pg.strokes.splice(i, 1); history.pop(); redraw(pg); cur = null; } }
+    cv.addEventListener("pointerdown", e => {
+      e.preventDefault();
+      if (e.pointerType === "touch") {
+        touches.set(e.pointerId, { t: Date.now(), x: e.clientX, y: e.clientY, mv: 0 });
+        if (touches.size >= 2) { cancelStroke(); scrollY = null; tap = { t: Date.now(), n: touches.size, mv: 0 }; return; }
+        if (!fingerWrite) { scrollY = e.clientY; return; }
+      }
+      try { cv.setPointerCapture(e.pointerId); } catch (x) {}
+      startStroke(e);
+    });
+    cv.addEventListener("pointermove", e => {
+      e.preventDefault();
+      if (e.pointerType === "touch") {
+        const t = touches.get(e.pointerId); if (t) t.mv = Math.max(t.mv, Math.hypot(e.clientX - t.x, e.clientY - t.y));
+        if (tap) { tap.mv = Math.max(tap.mv, t ? t.mv : 0); return; }
+        if (!fingerWrite) { if (scrollY !== null) { box.scrollTop -= e.clientY - scrollY; scrollY = e.clientY; } return; }
+      }
+      if (!cur) return;
+      const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+      for (const ev of (evs.length ? evs : [e])) cur.pts.push(pt(pg, ev));
+      redraw(pg);
+    });
+    const end = e => {
+      if (e.pointerType === "touch") {
+        touches.delete(e.pointerId);
+        if (tap && touches.size === 0) {
+          if (e.type === "pointerup" && tap.mv < 25 && Date.now() - tap.t < 450) undo();
+          tap = null; scrollY = null; return;
+        }
+        if (!fingerWrite) { scrollY = null; return; }
+      }
+      if (cur) { cur = null; const i = pages.indexOf(pg); if (i >= 0) sync(); }
+    };
+    cv.addEventListener("pointerup", end); cv.addEventListener("pointercancel", end);
+  }
+  function clearAll() { pages.forEach(p => { p.strokes.length = 0; redraw(p); }); history.length = 0; sync(); box.scrollTop = 0; }
+  function setOpen(v) { body.classList.toggle("ardoise-open", !!v); if (v) { sync(); setTimeout(() => { paintBg(); fitAll(); }, 40); } }
   function refresh() {
     const on = isOn();
     body.classList.toggle("ardoise-on", on);
-    body.classList.toggle("ardoise-view", VIEWS.includes(window.currentView || (typeof currentView !== "undefined" ? currentView : "")));
+    body.classList.toggle("ardoise-view", VIEWS.includes(typeof currentView !== "undefined" ? currentView : ""));
     if (!on || !body.classList.contains("ardoise-view")) setOpen(false);
+    if (isDark() !== dark) { paintBg(); pages.forEach(redraw); }
   }
   window.ardoiseRefresh = refresh;
   window.ardoiseSet = function (v) { safeSetItem(KEY, v ? "1" : "0"); refresh(); const c = document.getElementById("setting-ardoise"); if (c) c.checked = !!v; };
+  window.ardoiseUndo = undo; window.ardoisePages = pages;
+  const fb = document.getElementById("ard-finger");
+  function setFinger(v) { fingerWrite = v; fb.textContent = v ? "Doigt : écrire" : "Doigt : défiler"; fb.classList.toggle("active", v); safeSetItem(FKEY, v ? "1" : "0"); }
+  fb.addEventListener("click", () => setFinger(!fingerWrite));
   document.getElementById("ardoise-fab").addEventListener("click", () => setOpen(true));
   document.getElementById("ard-close").addEventListener("click", () => setOpen(false));
-  document.getElementById("ard-clear").addEventListener("click", clear);
+  document.getElementById("ard-clear").addEventListener("click", clearAll);
+  document.getElementById("ard-undo").addEventListener("click", undo);
   const pen = document.getElementById("ard-pen"), er = document.getElementById("ard-eraser");
   pen.addEventListener("click", () => { tool = "pen"; pen.classList.add("active"); er.classList.remove("active"); });
   er.addEventListener("click", () => { tool = "eraser"; er.classList.add("active"); pen.classList.remove("active"); });
@@ -6822,12 +6896,12 @@ window.addEventListener("load", () => {
     color = b.dataset.ardColor; tool = "pen"; pen.classList.add("active"); er.classList.remove("active");
     document.querySelectorAll("[data-ard-color]").forEach(x => x.classList.toggle("active", x === b));
   }));
-  window.addEventListener("resize", () => setTimeout(resize, 50));
-  window.addEventListener("orientationchange", () => setTimeout(resize, 250));
+  window.addEventListener("resize", () => setTimeout(fitAll, 60));
+  window.addEventListener("orientationchange", () => setTimeout(fitAll, 280));
   const chk = document.getElementById("setting-ardoise");
   if (chk) { chk.checked = isOn(); chk.addEventListener("change", () => window.ardoiseSet(chk.checked)); }
-  // efface l'ardoise quand une nouvelle carte arrive
-  window.ardoiseClear = clear;
+  setFinger(safeGetItem(FKEY) === "1");
+  paintBg(); sync();
   setInterval(refresh, 600);
   refresh();
 })();
