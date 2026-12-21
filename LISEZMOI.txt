@@ -181,3 +181,18 @@ VERSION 27
 - Exercices : l'en-tête de chaque exercice est plus lisible (titre + pastilles de chapitres,
   au lieu d'un long texte répété).
 - Ta progression existante est conservée : rien n'est effacé en passant de la v26 à la v27.
+
+VERSION 28
+- AUCUNE nouvelle flashcard (toujours les mêmes cartes qu'en v26 et v27).
+- Compte : sur un appareil neuf, le site ne te demande plus à tort « Cet appareil ou Mon compte ? »
+  (il croyait à tort qu'il y avait déjà de la progression en anglais). Quand la question est
+  vraiment posée, les boutons sont plus clairs : « Garder cet appareil » / « Garder mon compte ».
+- Compte : après la connexion, si ta progression est récupérée, le site se recharge puis t'amène
+  directement sur Classement avec « Connecté : ton pseudo » (avant, il te ramenait à l'accueil
+  sans rien dire, comme si tu n'étais pas connecté).
+- Accueil : une pastille indique « ✓ Connecté : pseudo » ou « Non connecté • Se connecter ».
+- Compte : si le navigateur refuse d'enregistrer la connexion (navigation privée), un message l'explique.
+  Si la session expire, un message le dit et le pseudo est prérempli. Les rafraîchissements de session
+  simultanés sont évités.
+- Accueil : le message « N cartes à réviser » est rassurant quand N est grand (le nombre baisse à chaque révision).
+- Le bandeau « Pense à sauvegarder ta progression » n'apparaît plus sur un appareil sans progression.

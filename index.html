@@ -1119,6 +1119,8 @@
     .ardoise-fab { bottom: 90px; }
   }
 
+  .acct-chip { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 10px 14px; margin-bottom: 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); color: var(--text-muted); font: inherit; font-size: 13px; font-weight: 700; text-align: left; cursor: pointer; }
+  .acct-chip.on { color: var(--success); }
   /* ===== v27 : accueil « Aujourd'hui », compteurs, verso, exercices ===== */
   .today-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; margin-bottom: 14px; box-shadow: var(--shadow); }
   .today-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 4px; }
@@ -1189,6 +1191,7 @@
       <div><strong>DS à venir :</strong> <span id="home-ds-label">Physique-Chimie</span></div>
       <button class="btn btn-secondary" id="btn-home-quick-ds" type="button" style="padding:6px 11px; font-size:12px; border-radius:10px;">Préparer le DS →</button>
     </div>
+    <button type="button" class="acct-chip" id="home-acct">Non connecté • Se connecter</button>
     <div class="today-card" id="home-today" style="display:none;">
       <div class="today-head">
         <span class="today-title">Aujourd'hui</span>
@@ -2048,6 +2051,9 @@
       </form>
       <p style="font-size:12.5px; color:var(--text-muted); margin:12px 0 0; line-height:1.5;">
         Pas d'adresse mail : si tu oublies ton mot de passe, le compte est perdu. Fais aussi une sauvegarde de temps en temps (onglet Import/Export).
+      </p>
+      <p style="font-size:12.5px; color:var(--text-muted); margin:8px 0 0; line-height:1.5;">
+        Sur iPhone : le site ouvert dans Safari et l'icône de l'écran d'accueil ne partagent pas la connexion. Connecte-toi dans celui que tu utilises.
       </p>
     </div>
 
@@ -3150,7 +3156,9 @@ function refreshHomeToday() {
     const streak = streakFrom(act.d);
     document.getElementById("home-today-streak").textContent = streak > 0 ? `Série : ${streak} jour${streak > 1 ? "s" : ""}` : "";
     let msg = total > 0
-      ? `${total} carte${total > 1 ? "s" : ""} à réviser aujourd'hui.`
+      ? (total > 60
+          ? `${total} cartes à réviser au total. Pas de panique : ce nombre baisse à chaque révision, inutile de tout faire d'un coup (un pack de 20 suffit pour avancer).`
+          : `${total} carte${total > 1 ? "s" : ""} à réviser aujourd'hui.`)
       : "Tout est à jour pour aujourd'hui, bien joué !";
     if (doneToday > 0) msg += ` Déjà ${doneToday} révisée${doneToday > 1 ? "s" : ""} aujourd'hui.`;
     document.getElementById("home-today-msg").textContent = msg;
@@ -5675,7 +5683,7 @@ $("input-full-backup-file")?.addEventListener("change", (e) => {
 /* ---- Rappel & statut ---- */
 function hasProgress() {
   return allCards.some(c => (c.box || 0) > 0) || knownRetiredIds.length > 0 ||
-         !!(angState && angState.items && Object.keys(angState.items).length > 0);
+         !!(angState && angState.items && Object.values(angState.items).some(it => it && ((it.status && it.status !== "NEW") || it.streak > 0)));
 }
 
 function refreshBackupReminder() {
@@ -5841,6 +5849,8 @@ const ACTIVITY_KEY = "flash420_activity_v1";
 let SYNC_DEBOUNCE_MS = 8000;
 let syncing = false, syncTimer = null, statsTimer = null, lastSyncError = null, lastVisibleSync = 0;
 let acctMode = "login", lbTab = "week", lbRows = null;
+const POST_RELOAD_KEY = "flash420_post_reload";
+let justLoggedIn = false;
 
 /* ---- Appels réseau ---- */
 async function sbFetch(path, { method = "GET", body, token, headers = {} } = {}) {
@@ -5870,18 +5880,37 @@ function sessionFromAuth(d, pseudo) {
     uid: d.user && d.user.id, pseudo
   };
 }
+let refreshPromise = null;
+function sessionExpired(pseudo) {
+  saveSession(null);
+  updateAccountUI();
+  try {
+    if ($("acct-pseudo") && pseudo) $("acct-pseudo").value = pseudo;
+    setAcctError("Ta session a expiré : reconnecte-toi (tes données restent sur cet appareil).");
+    showToast("Session expirée : reconnecte-toi dans Classement");
+  } catch (e) {}
+}
+async function doRefreshSession() {
+  const cur = loadSession(); // relue ici : un autre onglet a pu rafraîchir entre-temps
+  if (!cur) return null;
+  if (cur.expires_at - 60 >= Date.now() / 1000) return cur;
+  try {
+    const d = await sbFetch("/auth/v1/token?grant_type=refresh_token", { method: "POST", body: { refresh_token: cur.refresh_token } });
+    const ns = sessionFromAuth(d, cur.pseudo);
+    saveSession(ns);
+    return ns;
+  } catch (e) {
+    if (e.status === 400 || e.status === 401 || e.status === 403) { sessionExpired(cur.pseudo); return null; }
+    throw e;
+  }
+}
 async function getToken() {
   let s = loadSession();
   if (!s) return null;
   if (s.expires_at - 60 < Date.now() / 1000) {
-    try {
-      const d = await sbFetch("/auth/v1/token?grant_type=refresh_token", { method: "POST", body: { refresh_token: s.refresh_token } });
-      s = sessionFromAuth(d, s.pseudo);
-      saveSession(s);
-    } catch (e) {
-      if (e.status === 400 || e.status === 401 || e.status === 403) { saveSession(null); updateAccountUI(); return null; }
-      throw e;
-    }
+    if (!refreshPromise) refreshPromise = doRefreshSession().finally(() => { refreshPromise = null; });
+    s = await refreshPromise;
+    if (!s) return null;
   }
   return s.access_token;
 }
@@ -5963,6 +5992,12 @@ function applyRemoteProgress(row, uid) {
     if (isAppKey(k) && !NO_SYNC_KEYS.has(k) && typeof v === "string") safeSetItem(k, v);
   }
   writeSyncMeta({ uid, serverUpdatedAt: row.updated_at, dirty: false, lastSyncAt: Date.now() });
+  try {
+    const ss = loadSession();
+    sessionStorage.setItem(POST_RELOAD_KEY, JSON.stringify(justLoggedIn
+      ? { view: "leaderboard", toast: "Connecté : " + ((ss && ss.pseudo) || "") + " • progression récupérée" }
+      : { toast: "Progression mise à jour depuis ton compte" }));
+  } catch (e) {}
   location.reload();
 }
 function askConflict(serverDate) {
@@ -5978,8 +6013,8 @@ function askConflict(serverDate) {
           Laquelle garder ? L'autre sera remplacée.
         </p>
         <div class="row">
-          <button class="btn btn-secondary" data-choice="local" type="button">Cet appareil</button>
-          <button class="btn btn-primary" data-choice="remote" type="button">Mon compte</button>
+          <button class="btn btn-secondary" data-choice="local" type="button">Garder cet appareil</button>
+          <button class="btn btn-primary" data-choice="remote" type="button">Garder mon compte</button>
         </div>
       </div>`;
     back.querySelectorAll("[data-choice]").forEach(b => b.addEventListener("click", () => { back.remove(); resolve(b.dataset.choice); }));
@@ -6039,6 +6074,7 @@ function setAcctError(msg) {
 }
 function friendlyAuthError(e, mode) {
   const m = String(e && e.message || "");
+  if (e && e.code === "storage_blocked") return "Ton navigateur refuse d'enregistrer la connexion (navigation privée ou stockage bloqué ?). Ouvre le site dans un onglet normal.";
   if (e && e.code === "confirm_required") return "Configuration : dans Supabase, désactive « Confirm email » (Authentication > Sign In / Providers > Email).";
   if (/already|exists|registered/i.test(m) || (e && e.code === "user_already_exists")) return "Ce pseudo est déjà pris.";
   if (/invalid login|invalid_credentials/i.test(m) || (e && e.code === "invalid_credentials")) return "Pseudo ou mot de passe incorrect.";
@@ -6065,6 +6101,7 @@ async function submitAccount(ev) {
       if (!d || !d.access_token) { const err = new Error("confirm"); err.code = "confirm_required"; throw err; }
       sess = sessionFromAuth(d, pseudo);
       saveSession(sess);
+      if (!loadSession()) { const err = new Error("storage"); err.code = "storage_blocked"; throw err; }
       try { await pushStats(sess.access_token, sess); }
       catch (e) { saveSession(null); throw e; }
     } else {
@@ -6075,12 +6112,15 @@ async function submitAccount(ev) {
         if (r[0] && r[0].pseudo) sess.pseudo = r[0].pseudo;
       } catch (e) {}
       saveSession(sess);
+      if (!loadSession()) { const err = new Error("storage"); err.code = "storage_blocked"; throw err; }
     }
     writeSyncMeta({ uid: sess.uid, serverUpdatedAt: null, dirty: false });
     $("acct-password").value = "";
     showToast(acctMode === "signup" ? "Compte créé, bienvenue " + sess.pseudo + " !" : "Connecté : " + sess.pseudo);
     updateAccountUI();
+    justLoggedIn = true;
     await syncNow();
+    justLoggedIn = false;
     if (loadSession()) loadLeaderboard();
   } catch (e) {
     setAcctError(friendlyAuthError(e, acctMode));
@@ -6174,6 +6214,11 @@ function updateAccountUI() {
     $("acct-hello").textContent = "Salut " + (s.pseudo || "");
     $("acct-sync-status").textContent = syncStatusText();
   }
+  const chip = $("home-acct");
+  if (chip) {
+    chip.textContent = s ? "✓ Connecté : " + (s.pseudo || "") + (lastSyncError ? " • synchronisation en erreur" : "") : "Non connecté • Se connecter";
+    chip.classList.toggle("on", !!s && !lastSyncError);
+  }
   if (typeof duelStart === "function") { if (s) duelStart(); else duelStop(); }
   if (typeof refreshBackupStatus === "function") refreshBackupStatus();
 }
@@ -6183,6 +6228,7 @@ function openLeaderboard() {
   if (loadSession()) { renderLeaderboard(); loadLeaderboard(); syncNow(); duelFillForm(); duelLoadFriends(); }
 }
 $("gnav-classement")?.addEventListener("click", openLeaderboard);
+$("home-acct")?.addEventListener("click", openLeaderboard);
 $("acct-form")?.addEventListener("submit", submitAccount);
 $("acct-tab-login")?.addEventListener("click", () => setAcctMode("login"));
 $("acct-tab-signup")?.addEventListener("click", () => setAcctMode("signup"));
@@ -6989,8 +7035,16 @@ $("friend-add")?.addEventListener("click", duelAddFriend);
 $("friend-pseudo")?.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); duelAddFriend(); } });
 $("duel-pseudo")?.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); duelChallengePseudo(); } });
 
+function handlePostReload() {
+  let info = null;
+  try { info = JSON.parse(sessionStorage.getItem(POST_RELOAD_KEY) || "null"); sessionStorage.removeItem(POST_RELOAD_KEY); } catch (e) {}
+  if (!info) return;
+  if (info.view === "leaderboard" && loadSession()) { try { openLeaderboard(); } catch (e) {} }
+  if (info.toast) setTimeout(() => showToast(info.toast), 400);
+}
 requestPersistence();
 initAccount();
+handlePostReload();
 maybeShowIntro();
 try { if (sessionStorage.getItem("flash420_recovered") === "1" && !wasFreshInstall) { sessionStorage.removeItem("flash420_recovered"); setTimeout(() => showToast("Progression récupérée depuis la copie de secours"), 800); } } catch (e) {}
 if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
