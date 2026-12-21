@@ -162,3 +162,22 @@ VERSION 26
     sans vitesse initiale (2 cartes).
 - Vérification complète : aucune carte en double (hors colles de maths, où c'est permis),
   aucune formule KaTeX en erreur, aucun identifiant en double.
+
+VERSION 27
+- AUCUNE nouvelle flashcard : les 347 cartes (+ colles) sont exactement celles de la v26.
+- Accueil : nouvelle carte « Aujourd'hui » avec, pour chaque matière, le nombre de cartes
+  à réviser aujourd'hui (touche une puce pour y aller), ta série de jours et ce que tu as déjà
+  révisé, et un bouton « Réviser … » vers la matière la plus en retard.
+- Page des matières : sous chaque matière, « N à réviser aujourd'hui » ou « À jour ✓ ».
+- Liste des chapitres : pour chaque chapitre, le nombre à réviser aujourd'hui et le nombre
+  de cartes acquises (ex. « 3 à réviser aujourd'hui • 5/12 acquises »).
+- Révision : quand tu retournes une carte, la question reste rappelée en petit au-dessus
+  de la réponse (pratique pour ne pas perdre le fil).
+- Exercices : nouvelle banque « Cours » avec 24 exercices d'application, tous faisables avec les
+  flashcards déjà présentes (physique 9, chimie 5, SI 2, maths 8). Chaque exercice a un niveau
+  (facile / moyen / difficile), un indice facultatif, un corrigé détaillé et un bouton
+  « Marquer comme fait » ; la progression « x/y faits » est sauvegardée et incluse dans
+  l'export / la synchronisation.
+- Exercices : l'en-tête de chaque exercice est plus lisible (titre + pastilles de chapitres,
+  au lieu d'un long texte répété).
+- Ta progression existante est conservée : rien n'est effacé en passant de la v26 à la v27.
