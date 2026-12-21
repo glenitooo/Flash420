@@ -151,3 +151,14 @@ VERSION 25
 - Retour arrière : appui rapide à 2 doigts sur une page = annule le dernier trait (ou bouton ↩︎).
 - Bouton "Doigt : défiler / écrire" : au doigt on fait défiler les pages (le stylet écrit toujours) ; passe en "écrire" pour dessiner au doigt.
 - "Effacer" vide toutes les pages.
+
+VERSION 26
+- 7 nouvelles flashcards de Physique (fiches d'électrocinétique), ajoutées automatiquement
+  à ta progression existante, sans rien perdre :
+  - Circuit linéaire en régime continu : pont diviseur de tension et de courant,
+    avec leurs conditions d'utilisation (4 cartes).
+  - Circuit du 1er ordre : définition du régime libre.
+  - Oscillateurs harmoniques : trouver X_m et phi avec x(0) et x'(0), et le cas
+    sans vitesse initiale (2 cartes).
+- Vérification complète : aucune carte en double (hors colles de maths, où c'est permis),
+  aucune formule KaTeX en erreur, aucun identifiant en double.
