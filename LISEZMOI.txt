@@ -196,3 +196,25 @@ VERSION 28
   simultanés sont évités.
 - Accueil : le message « N cartes à réviser » est rassurant quand N est grand (le nombre baisse à chaque révision).
 - Le bandeau « Pense à sauvegarder ta progression » n'apparaît plus sur un appareil sans progression.
+
+VERSION 29 : Flash420 et Courbes420 réunis
+MISE À JOUR
+  1. Envoie index.html, courbes.html et sw.js dans le dépôt GitHub Flash420
+     (les icônes et manifest.webmanifest déjà en ligne ne changent pas).
+  2. Recharge le site deux fois.
+  3. Si ce n'est pas déjà fait : Supabase > SQL Editor > colle supabase_courbes420.sql > Run.
+     Sans ça, tout marche, mais « Mes courbes » reste sur l'appareil.
+  L'ancien site Courbes420 ne sert plus. Ouvre une fois la page Courbes de Flash420 sur l'appareil
+  où tu avais des fonctions enregistrées : elles sont reprises. Ensuite tu peux supprimer l'ancien dépôt.
+CARTES : aucune flashcard ajoutée ni modifiée.
+NOUVEAU
+  - Onglet Courbes : fonctions, suites, équations différentielles, SI, physique-chimie.
+  - 12 exercices « Cours » ont un bouton « Voir la courbe » dans leur corrigé, avec les mêmes valeurs.
+  - Changer de mot de passe (Classement).
+CORRECTIONS
+  - Courbes : la virgule marche (0,5x) ; la lecture sur les diagrammes de Bode est juste ;
+    les axes ne bougent plus quand on déplace un curseur ; les courbes d'un compte ne passent plus
+    sur le compte suivant après une déconnexion.
+  - Hors-ligne : une mise à jour de Flash420 n'efface plus les fichiers de Stats420.
+  - App installée sur iPhone : le titre ne passe plus sous l'heure.
+  - Le fichier de sauvegarde portait la date de la veille entre minuit et 1 h (2 h l'été).

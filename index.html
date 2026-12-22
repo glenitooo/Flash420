@@ -138,7 +138,7 @@
     z-index: 30;
     background: var(--surface);
     border-bottom: 1px solid var(--border);
-    padding: 12px 16px;
+    padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -881,8 +881,8 @@
     background: var(--surface);
     border-top: 1px solid var(--border);
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+    grid-template-columns: repeat(5, 1fr);
+    padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
     z-index: 45;
     box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.16);
   }
@@ -1121,6 +1121,12 @@
 
   .acct-chip { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 10px 14px; margin-bottom: 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); color: var(--text-muted); font: inherit; font-size: 13px; font-weight: 700; text-align: left; cursor: pointer; }
   .acct-chip.on { color: var(--success); }
+  a.nav-item, a.menu-tile { text-decoration: none; }
+  .global-bottom-nav .nav-item { min-width: 0; padding-left: 2px; padding-right: 2px; }
+  .global-bottom-nav .nav-item > span:last-child { white-space: nowrap; }
+  @media (max-width: 430px) { .global-bottom-nav .nav-item > span:last-child { font-size: 11px; letter-spacing: -0.2px; } }
+  @media (max-width: 379px) { .global-bottom-nav .nav-item > span:last-child { font-size: 9.8px; } }
+  .exo-curve { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; margin: 12px 0 2px; border-radius: 13px; border: 1px solid var(--accent); color: var(--text); background: var(--accent-soft); font-size: 13.5px; font-weight: 700; text-decoration: none; }
   /* ===== v27 : accueil « Aujourd'hui », compteurs, verso, exercices ===== */
   .today-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; margin-bottom: 14px; box-shadow: var(--shadow); }
   .today-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 4px; }
@@ -1222,7 +1228,7 @@
       <span class="hero-kicker">Menu principal</span>
       <h2 class="hero-title" style="font-size:20px; margin-bottom:6px;">Que veux-tu travailler ?</h2>
       <p class="hero-desc" style="margin-bottom:14px;">
-        Choisis un mode d'entraînement (d'autres outils arriveront prochainement).
+        Choisis un mode d'entraînement.
       </p>
       <div class="menu-grid">
         <button class="menu-tile highlight" id="btn-open-flashcards" type="button">
@@ -1241,6 +1247,13 @@
           </div>
           <span class="menu-tile-badge">Ouvrir →</span>
         </button>
+        <a class="menu-tile" id="btn-open-courbes" href="courbes.html">
+          <div>
+            <div class="menu-tile-title">Courbes</div>
+            <div class="menu-tile-sub">Fonctions, suites, équa diff, SI et physique-chimie</div>
+          </div>
+          <span class="menu-tile-badge">Ouvrir →</span>
+        </a>
       </div>
     </div>
   </section>
@@ -2066,6 +2079,16 @@
           <button class="btn btn-secondary" id="acct-sync-now" type="button" style="flex:1;">Synchroniser</button>
           <button class="btn btn-secondary" id="acct-logout" type="button" style="flex:1;">Se déconnecter</button>
         </div>
+        <details style="margin-top:14px;">
+          <summary style="cursor:pointer; font-size:13.5px; font-weight:700; min-height:32px;">Changer de mot de passe</summary>
+          <form id="pw-form" style="margin-top:8px;">
+            <p style="font-size:12.5px; color:var(--text-muted); margin:0 0 8px; line-height:1.5;">Il change aussi pour Stats420. Tes autres appareils devront se reconnecter.</p>
+            <div class="form-group"><input type="password" id="pw-new" autocomplete="new-password" placeholder="Nouveau mot de passe" aria-label="Nouveau mot de passe" /></div>
+            <div class="form-group"><input type="password" id="pw-new2" autocomplete="new-password" placeholder="Encore une fois" aria-label="Encore une fois" /></div>
+            <p id="pw-msg" role="alert" style="display:none; font-size:13px; font-weight:700; margin:0 0 8px;"></p>
+            <button class="btn btn-secondary" type="submit" style="width:100%;">Changer le mot de passe</button>
+          </form>
+        </details>
         <button class="icon-del" id="acct-delete" type="button" style="margin-top:12px;">Supprimer mon compte et mes données</button>
       </div>
       <div class="box-card" id="duel-card">
@@ -2121,7 +2144,7 @@
 </main>
 
 <footer class="credits">
-  Flash420 • Conçu pour la MPSI • Crédits : <strong>Glen, Colin, Camille, Raphael, Simon, chambre 420</strong><br><span style="font-size:11.5px; opacity:.8;">Statistiques de visite anonymes (GoatCounter, sans cookie). Ta progression reste sur ton appareil.</span>
+  Flash420 • Conçu pour la MPSI • Crédits : <strong>Glen, Colin, Camille, Raphael, Simon, chambre 420</strong><br><span style="font-size:11.5px; opacity:.8;">Statistiques de visite anonymes (GoatCounter, sans cookie). Sans compte, ta progression reste sur ton appareil.</span>
 </footer>
 
 <!-- Barre du bas globale : Accueil, Flashcards, Import/Export -->
@@ -2145,6 +2168,15 @@
     </span>
     <span>Flashcards</span>
   </button>
+  <a class="nav-item" id="gnav-courbes" data-gnav="courbes" href="courbes.html">
+    <span class="nav-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 3.5v16.5h16.5"/>
+        <path d="M4 15c3.2 0 3.6-9 7-9s3.6 7.5 9 7.5"/>
+      </svg>
+    </span>
+    <span>Courbes</span>
+  </a>
   <button class="nav-item" id="gnav-classement" data-gnav="classement" type="button">
     <span class="nav-icon" aria-hidden="true">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
@@ -4441,6 +4473,22 @@ function openExerciseBank(bankName) {
   navigateTo("exercise-bank");
 }
 
+const EXO_CURVES = {
+  cours_phys_rc_charge: "p=rcc&E=5&R=10&C=0.1",
+  cours_phys_rl_libre: "p=rl&E=6&R=30&L=60",
+  cours_phys_creneau_rc: "p=crc&R=1&C=10&f=5",
+  cours_phys_lc_libre: "p=nrj&E=5&R=0&L=100&C=1",
+  cours_phys_rlc_regimes: "p=rlc&E=10&R=200&L=100&C=1",
+  cours_phys_rc_sinus: "p=filt&R=1&C=100",
+  cours_phys_lentille: "p=lens&f=10&OA=-30&h=2",
+  cours_chim_cinetique: "p=cin&n=1&c0=0.1&th=139",
+  cours_chim_radio: "p=rad&th=1600",
+  cours_si_1er_ordre: "p=si1&K=2&tau=0.5&e0=3",
+  cours_si_asservi_erreur: "p=bf1&K=9&tau=0.2",
+  cours_maths_edl: "ode=-2y'-5y&ord=2&y0=1"
+};
+function exoCurveLink(id) { return EXO_CURVES[id] ? '<a class="exo-curve" href="courbes.html#' + encodeURI(EXO_CURVES[id]).replace(/'/g, "%27") + '">Voir la courbe de cet exercice</a>' : ""; }
+
 function exoFmt(str) {
   return escapeHtml(String(str || "")).replace(/\*\*([\s\S]+?)\*\*/g, "<strong>$1</strong>");
 }
@@ -4508,7 +4556,7 @@ function renderExercises() {
         ` : ""}
         ${ex.solution ? `
           <button class="btn btn-secondary" data-toggle-sol="${ex.id}" type="button" style="width:100%; margin-bottom:10px; padding:10px; font-size:13px;">${expandedSolIds.has(ex.id) ? "Masquer le corrigé ▲" : "Afficher le corrigé ▼"}</button>
-          <div id="exo-sol-${ex.id}" class="card-body verso-text" style="display:${expandedSolIds.has(ex.id) ? "block" : "none"}; font-size:13.5px; padding:12px 14px; margin-bottom:10px;">${exoFmt(ex.solution)}</div>
+          <div id="exo-sol-${ex.id}" class="card-body verso-text" style="display:${expandedSolIds.has(ex.id) ? "block" : "none"}; font-size:13.5px; padding:12px 14px; margin-bottom:10px;">${exoFmt(ex.solution)}${exoCurveLink(ex.id)}</div>
         ` : ""}
         <button class="btn ${isDone ? "btn-secondary" : "btn-primary"}" data-toggle-done="${ex.id}" type="button" style="width:100%; padding:10px; font-size:13px;">${isDone ? "✓ Fait — retirer la coche" : "Marquer comme fait"}</button>
       </div>
@@ -5617,7 +5665,7 @@ function applyBackupPayload(data) {
   throw new Error("format");
 }
 
-function backupFileName() { return `flash420-sauvegarde-${new Date().toISOString().slice(0, 10)}.json`; }
+function backupFileName() { return `flash420-sauvegarde-${fmtDay(new Date())}.json`; }
 
 function markBackupDone() {
   safeSetItem(LAST_BACKUP_KEY, String(Date.now()));
@@ -6234,6 +6282,20 @@ $("acct-tab-login")?.addEventListener("click", () => setAcctMode("login"));
 $("acct-tab-signup")?.addEventListener("click", () => setAcctMode("signup"));
 $("acct-logout")?.addEventListener("click", logoutAccount);
 $("acct-delete")?.addEventListener("click", deleteAccount);
+$("pw-form")?.addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const a = $("pw-new").value, b = $("pw-new2").value, m = $("pw-msg");
+  const say = (t, ok) => { m.textContent = t; m.style.display = "block"; m.style.color = ok ? "var(--success)" : "var(--danger)"; };
+  if (a.length < 6) return say("6 caractères minimum.");
+  if (a !== b) return say("Les deux mots de passe sont différents.");
+  try {
+    const token = await getToken();
+    if (!token) return;
+    await sbFetch("/auth/v1/user", { method: "PUT", token, body: { password: a } });
+    $("pw-new").value = $("pw-new2").value = "";
+    say("Mot de passe changé.", true);
+  } catch (e) { say(e.code === "same_password" ? "Choisis un mot de passe différent de l'ancien." : "Ça n'a pas marché : " + (e instanceof TypeError ? "pas de connexion internet." : e.message)); }
+});
 $("acct-sync-now")?.addEventListener("click", () => { syncNow().then(() => showToast(lastSyncError ? "Échec de la synchronisation" : "Synchronisé")); });
 $("lb-refresh")?.addEventListener("click", loadLeaderboard);
 document.querySelectorAll("[data-lb]").forEach(b => b.addEventListener("click", () => {
@@ -7045,6 +7107,14 @@ function handlePostReload() {
 requestPersistence();
 initAccount();
 handlePostReload();
+function openFromHash() {
+  const id = { "#flashcards": "gnav-carte", "#classement": "gnav-classement", "#export": "gnav-export" }[location.hash];
+  if (!id) return;
+  try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+  document.getElementById(id)?.click();
+}
+openFromHash();
+window.addEventListener("hashchange", openFromHash);
 maybeShowIntro();
 try { if (sessionStorage.getItem("flash420_recovered") === "1" && !wasFreshInstall) { sessionStorage.removeItem("flash420_recovered"); setTimeout(() => showToast("Progression récupérée depuis la copie de secours"), 800); } } catch (e) {}
 if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
