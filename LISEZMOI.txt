@@ -218,3 +218,35 @@ CORRECTIONS
   - Hors-ligne : une mise à jour de Flash420 n'efface plus les fichiers de Stats420.
   - App installée sur iPhone : le titre ne passe plus sous l'heure.
   - Le fichier de sauvegarde portait la date de la veille entre minuit et 1 h (2 h l'été).
+
+VERSION 30 : formulaire des dérivées et primitives
+MISE À JOUR
+  Envoie index.html et sw.js dans le dépôt GitHub Flash420, puis recharge le site deux fois.
+  (courbes.html n'a pas changé, tu peux le renvoyer sans risque.) Rien à faire dans Supabase.
+CARTES
+  - 18 nouvelles cartes dans « Formulaires dérivées primitives usuelles » (8 dérivées, 10 primitives).
+  - 3 cartes corrigées, sans perdre leur boîte :
+      Applications : « y dans {f(x) | x dans E} » équivaut à « il existe x dans E, y = f(x) ».
+      Nombres complexes : égalité sous forme exponentielle, avec r et r' strictement positifs.
+      Généralités : ensemble de dérivabilité, l'exemple est racine de 1 - x² sur ]-1, 1[.
+    Si tu avais modifié une de ces cartes toi-même, ta version est gardée.
+AFFICHAGE
+  - Les fractions de deux lignes voisines ne se touchent plus sur les cartes.
+
+VERSION 31 : cartes manquantes des chapitres 4 à 7 et 9 à 14
+MISE À JOUR
+  Envoie index.html et sw.js dans le dépôt GitHub Flash420, puis recharge le site deux fois.
+  Contient aussi tout ce qu'il y avait dans la V30. Rien à faire dans Supabase.
+CARTES : 36 nouvelles cartes de maths, aucune autre carte modifiée.
+  Trigonométrie 7, Nombres complexes 5, Généralités sur les fonctions 4, Fonctions usuelles 8,
+  Équations différentielles 4, Ensembles 2, Applications 1, Structures algébriques 1,
+  Matrices 2, Systèmes linéaires 2.
+
+VERSION 32 : les questions qui n'existaient que dans les colles
+MISE À JOUR
+  Envoie index.html et sw.js dans le dépôt GitHub Flash420, puis recharge le site deux fois.
+  Contient aussi la V30 et la V31. Rien à faire dans Supabase.
+CARTES : 28 nouvelles cartes de maths. Les paquets de colles ne changent pas.
+  Arithmétique dans Z 19 (nouveau chapitre), Structures algébriques 4, Applications 3, Ensembles 2.
+AFFICHAGE
+  - Les ** qui s'affichaient autour de certains mots ont disparu.
